@@ -39,13 +39,34 @@ def _parse_json(text):
         return {}
 
 
+def _latest_model(key):
+    """使えるモデルの一覧から、いちばん新しい grok-4 系を選ぶ"""
+    r = requests.get("https://api.x.ai/v1/models", timeout=30,
+                     headers={"Authorization": f"Bearer {key}"})
+    r.raise_for_status()
+    ids = [m["id"] for m in r.json().get("data", [])
+           if m["id"].startswith("grok-4") and "image" not in m["id"]]
+    ids.sort(key=lambda x: [int(n) for n in re.findall(r"\d+", x)], reverse=True)
+    return ids[0] if ids else None
+
+
 def ask(prompt):
+    """Grokが失敗しても投稿は止めない（一言なしで投稿する）"""
+    try:
+        return _ask(prompt)
+    except Exception as e:  # noqa: BLE001
+        print("⚠ Grokの呼び出しに失敗したので、一言なしで進めます:", e)
+        return {}
+
+
+def _ask(prompt, model=None):
     key = os.environ.get("XAI_API_KEY")
     if not key:
         return {}
     today = dt.date.today()
+    model = model or os.environ.get("GROK_MODEL") or "grok-4.7"
     body = {
-        "model": os.environ.get("GROK_MODEL", "grok-4.3"),
+        "model": model,
         "input": [{"role": "user", "content": prompt}],
         "tools": [{
             "type": "x_search",
@@ -55,9 +76,17 @@ def ask(prompt):
     }
     r = requests.post(API_URL, json=body, timeout=180,
                       headers={"Authorization": f"Bearer {key}"})
-    r.raise_for_status()
+    if r.status_code == 404 and "model" in r.text.lower() and not os.environ.get("GROK_MODEL_RETRIED"):
+        os.environ["GROK_MODEL_RETRIED"] = "1"
+        new = _latest_model(key)
+        print(f"モデル {model} が使えないため {new} で再実行します")
+        if new and new != model:
+            return _ask(prompt, new)
+    if r.status_code >= 300:
+        raise RuntimeError(f"{r.status_code}: {r.text[:500]}")
     data = r.json()
     usage = (data.get("usage") or {}).get("server_side_tool_usage_details")
+    print("使用モデル:", data.get("model", model))
     if usage:
         print("X検索の使用量:", usage)
     return _parse_json(_extract_text(data))
