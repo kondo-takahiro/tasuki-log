@@ -21,12 +21,13 @@ Grokが足すのは「最近の話題」の一言だけで、確かな情報が�
 | 名前 | 中身 |
 |---|---|
 | `XAI_API_KEY` | console.x.ai で作ったAPIキー |
-| `X_API_KEY` | X Developer Console のアプリの API Key |
-| `X_API_SECRET` | 同 API Key Secret |
-| `X_ACCESS_TOKEN` | 同 Access Token（襷ログのアカウントで発行） |
-| `X_ACCESS_TOKEN_SECRET` | 同 Access Token Secret |
+| `X_CLIENT_ID` | X Developer Console の「OAuth 2.0 キー」のクライアントID |
+| `X_CLIENT_SECRET` | 同 クライアントシークレット |
+| `X_REFRESH_TOKEN` | 同「アクセストークン」→「生成」で出るリフレッシュトークン（襷ログのアカウントで） |
 
-X のアプリは「Read and write」の権限にしてから Access Token を発行すること（先に発行すると読み取り専用になる）。
+2026年12月1日以降に作ったXアプリは OAuth 1.0a が使えないため、OAuth 2.0 を使っています。
+Xのリフレッシュトークンは使うたびに新しくなるので、最新のものを暗号化して `data/x_token.enc` に自動で保存しています（鍵はクライアントシークレットから作るので、公開リポジトリでも読めません）。
+トークンが切れたら、もう一度「生成」して `X_REFRESH_TOKEN` を入れ直せば復旧します。
 
 ## テストのしかた
 

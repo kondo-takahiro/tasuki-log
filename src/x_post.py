@@ -1,29 +1,82 @@
-"""X API v2 で画像付き投稿"""
+"""X API v2 で画像付き投稿（OAuth 2.0 ユーザートークン）
+
+X のリフレッシュトークンは使うたびに新しいものに変わるため、
+最新のリフレッシュトークンを暗号化して data/x_token.enc に保存し、
+ワークフローがリポジトリにコミットして次回に引き継ぐ。
+暗号の鍵はクライアントシークレットから作るので、公開リポジトリでも中身は読めない。
+"""
+import base64
+import hashlib
+import json
 import os
+from pathlib import Path
 
-from requests_oauthlib import OAuth1Session
+import requests
+from cryptography.fernet import Fernet, InvalidToken
+
+ROOT = Path(__file__).resolve().parent.parent
+TOKEN_FILE = ROOT / "data/x_token.enc"
+TOKEN_URL = "https://api.x.com/2/oauth2/token"
 
 
-def _session():
-    return OAuth1Session(
-        os.environ["X_API_KEY"],
-        client_secret=os.environ["X_API_SECRET"],
-        resource_owner_key=os.environ["X_ACCESS_TOKEN"],
-        resource_owner_secret=os.environ["X_ACCESS_TOKEN_SECRET"],
-    )
+def _fernet():
+    secret = os.environ["X_CLIENT_SECRET"]
+    key = hashlib.sha256(("tasuki-log:" + secret).encode()).digest()
+    return Fernet(base64.urlsafe_b64encode(key))
+
+
+def _seed_hash():
+    return hashlib.sha256(os.environ.get("X_REFRESH_TOKEN", "").encode()).hexdigest()
+
+
+def _load_refresh_token():
+    """保存済みのトークンを使う。Secretsの X_REFRESH_TOKEN が新しく差し替えられていたらそちらを使う"""
+    if TOKEN_FILE.exists():
+        try:
+            saved = json.loads(_fernet().decrypt(TOKEN_FILE.read_bytes()))
+            if saved.get("seed") == _seed_hash():
+                return saved["refresh_token"]
+        except (InvalidToken, ValueError, KeyError):
+            print("保存済みトークンを読めなかったので、Secretsの値を使います")
+    return os.environ["X_REFRESH_TOKEN"]
+
+
+def _save_refresh_token(token):
+    data = json.dumps({"seed": _seed_hash(), "refresh_token": token}).encode()
+    TOKEN_FILE.write_bytes(_fernet().encrypt(data))
+
+
+def access_token():
+    cid, secret = os.environ["X_CLIENT_ID"], os.environ["X_CLIENT_SECRET"]
+    r = requests.post(TOKEN_URL, auth=(cid, secret), timeout=30, data={
+        "grant_type": "refresh_token",
+        "refresh_token": _load_refresh_token(),
+        "client_id": cid,
+    })
+    if r.status_code >= 300:
+        raise RuntimeError(
+            f"トークン更新に失敗 {r.status_code}: {r.text}\n"
+            "→ X Developer Console でアクセストークンを生成し直し、"
+            "リフレッシュトークンを Secrets の X_REFRESH_TOKEN に入れ直してください")
+    tok = r.json()
+    if tok.get("refresh_token"):
+        _save_refresh_token(tok["refresh_token"])  # 投稿が失敗しても新しいトークンは残す
+    return tok["access_token"]
 
 
 def post(text, image_path=None):
-    s = _session()
+    h = {"Authorization": f"Bearer {access_token()}"}
     body = {"text": text}
     if image_path:
         with open(image_path, "rb") as f:
-            r = s.post("https://api.x.com/2/media/upload",
-                       files={"media": f}, data={"media_category": "tweet_image"})
-        if r.status_code >= 300:
-            raise RuntimeError(f"画像アップロード失敗 {r.status_code}: {r.text}")
-        body["media"] = {"media_ids": [r.json()["data"]["id"]]}
-    r = s.post("https://api.x.com/2/tweets", json=body)
+            r = requests.post("https://api.x.com/2/media/upload", headers=h, timeout=60,
+                              files={"media": f}, data={"media_category": "tweet_image"})
+        if r.status_code < 300:
+            body["media"] = {"media_ids": [r.json()["data"]["id"]]}
+        else:
+            # 画像の権限（media.write）がないトークンでも、文章だけは投稿する
+            print(f"⚠ 画像アップロード失敗 {r.status_code}: {r.text} → 文章だけ投稿します")
+    r = requests.post("https://api.x.com/2/tweets", headers=h, json=body, timeout=30)
     if r.status_code >= 300:
         raise RuntimeError(f"投稿失敗 {r.status_code}: {r.text}")
     return r.json()["data"]["id"]
