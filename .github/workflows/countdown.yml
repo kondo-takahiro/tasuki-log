@@ -1,0 +1,45 @@
+name: 箱根カウントダウン投稿
+
+on:
+  schedule:
+    # 毎日 17:13（日本時間）= 08:13 UTC。GitHubの混雑で数分〜数十分遅れることがあります
+    - cron: "13 8 * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "テスト（投稿しない）"
+        type: boolean
+        default: true
+      target_date:
+        description: "日付を指定してテスト（例 2026-12-10、空欄なら今日）"
+        required: false
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 日本語フォントを入れる
+        run: sudo apt-get update -q && sudo apt-get install -y -q fonts-noto-cjk fonts-noto-cjk-extra
+      - run: pip install -r requirements.txt
+      - name: 投稿
+        env:
+          XAI_API_KEY: ${{ secrets.XAI_API_KEY }}
+          GROK_MODEL: ${{ vars.GROK_MODEL }}
+          X_API_KEY: ${{ secrets.X_API_KEY }}
+          X_API_SECRET: ${{ secrets.X_API_SECRET }}
+          X_ACCESS_TOKEN: ${{ secrets.X_ACCESS_TOKEN }}
+          X_ACCESS_TOKEN_SECRET: ${{ secrets.X_ACCESS_TOKEN_SECRET }}
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run && '1' || '0' }}
+          TARGET_DATE: ${{ inputs.target_date }}
+        run: python src/main.py
+      - name: 画像を保存（確認用）
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: countdown-image
+          path: countdown.png
+          if-no-files-found: ignore

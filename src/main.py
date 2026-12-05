@@ -1,0 +1,75 @@
+"""襷ログ 箱根カウントダウン自動投稿
+
+環境変数:
+  DRY_RUN=1      投稿せずに文章と画像だけ作る（テスト用）
+  TARGET_DATE    日付を指定してテスト（例 2026-12-10）
+"""
+import datetime as dt
+import json
+import os
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).parent))
+import grok  # noqa: E402
+import image  # noqa: E402
+
+ROOT = Path(__file__).resolve().parent.parent
+JST = dt.timezone(dt.timedelta(hours=9))
+
+
+def weighted_len(text):
+    """Xの文字数（日本語などは2、半角英数は1として数える）"""
+    return sum(1 if ord(c) < 0x1100 else 2 for c in text)
+
+
+def build_text(days, head, stats, topic):
+    lines = [f"⏳箱根駅伝まであと{days}日", head]
+    if stats:
+        lines.append("／".join(stats))
+    tail = "#襷ログ #箱根駅伝"
+    if topic:
+        while topic and weighted_len("\n".join(lines + [topic, tail])) > 280:
+            topic = topic[:-2] + "…" if len(topic) > 2 else ""
+        if topic:
+            lines.append(topic)
+    lines.append(tail)
+    return "\n".join(lines)
+
+
+def main():
+    today = (dt.date.fromisoformat(os.environ["TARGET_DATE"])
+             if os.environ.get("TARGET_DATE") else dt.datetime.now(JST).date())
+    data = json.loads((ROOT / "data/schools.json").read_text(encoding="utf-8"))
+    days = (dt.date.fromisoformat(data["race_date"]) - today).days
+    if days <= 0:
+        print("箱根駅伝当日以降なので投稿しません")
+        return
+
+    entry = next((e for e in data["schedule"] if e["date"] == today.isoformat()), None)
+    if entry:
+        g = grok.school_topic(entry["school"], entry["stats"])
+        catch = entry.get("catch") or g.get("catch", "")
+        text = build_text(days, f"今日の注目：{entry['school']}", entry["stats"], g.get("topic", ""))
+        img = image.make(days, entry["school"], entry["stats"], catch, "countdown.png",
+                         color=entry["color"], stripe=entry.get("stripe", "#FFFFFF"))
+    else:
+        g = grok.general_topic(days)
+        title = g.get("title") or "箱根駅伝"
+        text = build_text(days, f"今日の話題：{title}", [], g.get("topic", ""))
+        img = image.make(days, title, [], g.get("catch", ""), "countdown.png",
+                         color="#C81E2D", label="今日の話題")
+
+    print("----- 投稿文 -----")
+    print(text)
+    print(f"----- 文字数 {weighted_len(text)}/280 -----")
+
+    if os.environ.get("DRY_RUN") == "1":
+        print("DRY_RUN のため投稿しません。画像:", img)
+        return
+    import x_post
+    print("投稿しました: https://x.com/i/web/status/" + x_post.post(text, img))
+
+
+if __name__ == "__main__":
+    main()

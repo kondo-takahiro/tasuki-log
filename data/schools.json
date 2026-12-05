@@ -1,0 +1,26 @@
+{
+  "_note": "投稿する日付ごとの紹介校。stats は確認済みの事実だけを書く。color_checked=false の色は要確認。",
+  "race_date": "2027-01-02",
+  "schedule": [
+    {"date": "2026-12-05", "school": "早稲田大学", "stats": ["前回4位", "出雲1位（大会新）", "全日本1位（大会新）"], "catch": "史上初・2度目の三冠へ", "color": "#862633", "stripe": "#FFFFFF", "color_checked": true},
+    {"date": "2026-12-06", "school": "青山学院大学", "stats": ["前回1位", "出雲11位", "全日本4位"], "color": "#00A95F", "stripe": "#FFFFFF", "color_checked": true},
+    {"date": "2026-12-07", "school": "國學院大學", "stats": ["前回2位", "出雲2位", "全日本2位"], "color": "#C2386E", "stripe": "#1A1A1A", "color_checked": true},
+    {"date": "2026-12-08", "school": "順天堂大学", "stats": ["前回3位", "出雲4位", "全日本9位"], "color": "#D7262E", "stripe": "#FFFFFF", "color_checked": true},
+    {"date": "2026-12-09", "school": "中央大学", "stats": ["前回5位", "出雲5位", "全日本5位"], "color": "#CF0100", "stripe": "#FFFFFF", "color_checked": true},
+    {"date": "2026-12-10", "school": "駒澤大学", "stats": ["前回6位", "出雲7位", "全日本6位"], "color": "#5E3C8F", "stripe": "#FFFFFF", "color_checked": true},
+    {"date": "2026-12-11", "school": "城西大学", "stats": ["前回7位（シード）"], "color": "#FFD400", "stripe": "#FFFFFF", "color_checked": true},
+    {"date": "2026-12-12", "school": "創価大学", "stats": ["前回8位（シード）"], "color": "#E60012", "stripe": "#3D4FC0", "color_checked": true},
+    {"date": "2026-12-13", "school": "帝京大学", "stats": ["前回9位（シード）"], "color": "#EA5532", "stripe": "#A1A3A6", "color_checked": true},
+    {"date": "2026-12-14", "school": "日本大学", "stats": ["前回10位（シード）"], "color": "#E8748A", "stripe": "#FFFFFF", "color_checked": false},
+    {"date": "2026-12-15", "school": "東洋大学", "stats": ["予選会1位通過", "前回14位"], "color": "#2A2C7A", "stripe": "#FFFFFF", "color_checked": true},
+    {"date": "2026-12-16", "school": "中央学院大学", "stats": ["予選会2位通過", "前回11位"], "color": "#7B3F98", "stripe": "#FFFFFF", "color_checked": true},
+    {"date": "2026-12-17", "school": "東海大学", "stats": ["予選会3位通過", "前回12位"], "color": "#0033AB", "stripe": "#FFFFFF", "color_checked": true},
+    {"date": "2026-12-18", "school": "専修大学", "stats": ["予選会4位通過", "前回は不出場"], "color": "#0F7B3E", "stripe": "#FFFFFF", "color_checked": false},
+    {"date": "2026-12-19", "school": "東京農業大学", "stats": ["予選会5位通過", "前回18位"], "color": "#00843D", "stripe": "#FFFFFF", "color_checked": false},
+    {"date": "2026-12-20", "school": "山梨学院大学", "stats": ["予選会6位通過", "前回17位"], "color": "#0072BC", "stripe": "#FFFFFF", "color_checked": true},
+    {"date": "2026-12-21", "school": "大東文化大学", "stats": ["予選会7位通過", "前回19位", "全日本7位"], "color": "#009B63", "stripe": "#FFFFFF", "color_checked": false},
+    {"date": "2026-12-22", "school": "神奈川大学", "stats": ["予選会8位通過", "前回13位"], "color": "#3E3A8F", "stripe": "#FFFFFF", "color_checked": true},
+    {"date": "2026-12-23", "school": "日本体育大学", "stats": ["予選会9位通過", "前回15位"], "color": "#FFFFFF", "stripe": "#A1A3A6", "color_checked": true},
+    {"date": "2026-12-24", "school": "法政大学", "stats": ["予選会10位通過", "前回は不出場"], "color": "#EE7800", "stripe": "#00247D", "color_checked": true}
+  ]
+}
