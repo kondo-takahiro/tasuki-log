@@ -98,7 +98,13 @@ def _ask(prompt, model=None):
         print("  ", u)
     if usage:
         print("X検索の使用量:", usage)
-    return _parse_json(_extract_text(data))
+    out = _parse_json(_extract_text(data))
+    src = (out.get("source") or "").strip()
+    print("一言の根拠:", src or "（なし）")
+    if out.get("topic") and not src.startswith("https://x.com/"):
+        print("⚠ 根拠のURLがないので、一言は使いません")
+        out["topic"] = ""
+    return out
 
 
 def school_topic(school, stats):
@@ -107,7 +113,7 @@ def school_topic(school, stats):
 X検索で直近の話題を調べ、カウントダウン投稿に添える文章を作ってください。
 すでに分かっている成績: {"／".join(stats)}（これは繰り返さない）
 {RULES}
-{{"catch": "画像に入れる短い見出し（18文字以内）", "topic": "投稿本文に入れる1〜2文（60文字以内）"}}
+{{"catch": "画像に入れる短い見出し（18文字以内）", "topic": "投稿本文に入れる1〜2文（60文字以内）", "source": "topicの根拠にしたXの投稿のURL"}}
 """
     return ask(prompt)
 
@@ -117,6 +123,6 @@ def general_topic(days):
 第103回箱根駅伝（2027年1月2日・3日）まであと{days}日です。
 X検索で直近の箱根駅伝の話題（区間エントリー、注目選手、優勝争いなど）を1つ選び、カウントダウン投稿用の文章を作ってください。
 {RULES}
-{{"title": "話題の見出し（10文字以内）", "catch": "画像に入れる短い一言（18文字以内）", "topic": "投稿本文に入れる1〜2文（70文字以内）"}}
+{{"title": "話題の見出し（10文字以内）", "catch": "画像に入れる短い一言（18文字以内）", "topic": "投稿本文に入れる1〜2文（70文字以内）", "source": "topicの根拠にしたXの投稿のURL"}}
 """
     return ask(prompt)
