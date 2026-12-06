@@ -87,6 +87,15 @@ def _ask(prompt, model=None):
     data = r.json()
     usage = (data.get("usage") or {}).get("server_side_tool_usage_details")
     print("使用モデル:", data.get("model", model))
+    cites = data.get("citations") or []
+    for item in data.get("output", []):
+        for c in item.get("content", []) or []:
+            for a in c.get("annotations", []) or []:
+                if a.get("url"):
+                    cites.append(a["url"])
+    print("参照した投稿:")
+    for u in dict.fromkeys(cites):
+        print("  ", u)
     if usage:
         print("X検索の使用量:", usage)
     return _parse_json(_extract_text(data))
