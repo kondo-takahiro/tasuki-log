@@ -1,0 +1,55 @@
+name: 手動投稿
+
+on:
+  workflow_dispatch:
+    inputs:
+      school_date:
+        description: "画像に使う大学（schools.json の日付）"
+        required: true
+      days:
+        description: "画像の残り日数"
+        required: true
+      text:
+        description: "本文（改行は \\n）"
+        required: true
+      delete_id:
+        description: "投稿後に消す古い投稿のID（任意）"
+        required: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: x-post
+  cancel-in-progress: false
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: sudo apt-get update -q && sudo apt-get install -y -q fonts-noto-cjk fonts-noto-cjk-extra
+      - run: pip install -r requirements.txt
+      - name: 投稿
+        env:
+          X_CLIENT_ID: ${{ secrets.X_CLIENT_ID }}
+          X_CLIENT_SECRET: ${{ secrets.X_CLIENT_SECRET }}
+          X_REFRESH_TOKEN: ${{ secrets.X_REFRESH_TOKEN }}
+          SCHOOL_DATE: ${{ inputs.school_date }}
+          DAYS: ${{ inputs.days }}
+          TEXT: ${{ inputs.text }}
+          DELETE_ID: ${{ inputs.delete_id }}
+        run: python src/manual_post.py
+      - name: 新しいXトークンを保存
+        if: always()
+        run: |
+          if [ -n "$(git status --porcelain data/)" ]; then
+            git config user.name "tasuki-log-bot"
+            git config user.email "actions@users.noreply.github.com"
+            git add data/
+            git commit -m "Xトークンを更新"
+            git push
+          fi
