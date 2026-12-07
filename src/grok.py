@@ -16,6 +16,8 @@ IN_TOKEN_USD = 1.25 / 1_000_000
 OUT_TOKEN_USD = 2.5 / 1_000_000
 BUDGET_USD = float(os.environ.get("MONTHLY_BUDGET_USD") or 7.5)  # 月の上限（約1,200円）
 MAX_TOOL_CALLS = int(os.environ.get("GROK_MAX_TOOL_CALLS") or 8)
+MAX_TURNS = int(os.environ.get("GROK_MAX_TURNS") or 2)  # 検索→考えるの往復回数（増えるほど高くなる）
+DEFAULT_MODEL = "grok-4-1-fast-reasoning"  # 入力0.20ドル/100万トークン（grok-4.7 の10分の1）
 
 
 def _month():
@@ -67,12 +69,12 @@ def _parse_json(text):
 
 
 def _latest_model(key):
-    """使えるモデルの一覧から、いちばん新しい grok-4 系を選ぶ"""
+    """使えるモデルの一覧から、安い fast 系のいちばん新しいものを選ぶ"""
     r = requests.get("https://api.x.ai/v1/models", timeout=30,
                      headers={"Authorization": f"Bearer {key}"})
     r.raise_for_status()
     ids = [m["id"] for m in r.json().get("data", [])
-           if m["id"].startswith("grok-4") and "image" not in m["id"]]
+           if m["id"].startswith("grok-4") and "fast" in m["id"] and "image" not in m["id"]]
     ids.sort(key=lambda x: [int(n) for n in re.findall(r"\d+", x)], reverse=True)
     return ids[0] if ids else None
 
@@ -95,11 +97,12 @@ def _ask(prompt, model=None):
         print(f"今月のGrok利用額の目安が上限に達したため（{spent:.2f}/{BUDGET_USD}ドル）、一言なしで投稿します")
         return {}
     today = dt.date.today()
-    model = model or os.environ.get("GROK_MODEL") or "grok-4.7"
+    model = model or os.environ.get("GROK_MODEL") or DEFAULT_MODEL
     body = {
         "model": model,
         "input": [{"role": "user", "content": prompt}],
         "max_tool_calls": MAX_TOOL_CALLS,
+        "max_turns": MAX_TURNS,
         "tools": [{
             "type": "x_search",
             "from_date": os.environ.get("SEARCH_FROM", "2026-01-04"),  # 前回の箱根駅伝のあとから
@@ -108,9 +111,10 @@ def _ask(prompt, model=None):
     }
     r = requests.post(API_URL, json=body, timeout=180,
                       headers={"Authorization": f"Bearer {key}"})
-    if r.status_code == 400 and "max_tool_calls" in r.text:
-        print("max_tool_calls が使えないため、外して再実行します")
-        body.pop("max_tool_calls")
+    if r.status_code == 400 and ("max_tool_calls" in r.text or "max_turns" in r.text):
+        print("上限の指定が使えないため、外して再実行します:", r.text[:200])
+        body.pop("max_tool_calls", None)
+        body.pop("max_turns", None)
         r = requests.post(API_URL, json=body, timeout=180,
                           headers={"Authorization": f"Bearer {key}"})
     if r.status_code == 404 and "model" in r.text.lower() and not os.environ.get("GROK_MODEL_RETRIED"):
@@ -124,11 +128,14 @@ def _ask(prompt, model=None):
     data = r.json()
     usage = (data.get("usage") or {}).get("server_side_tool_usage_details")
     u0 = data.get("usage") or {}
-    est = ((usage or {}).get("x_search_calls", 0) * X_SEARCH_USD
-           + (u0.get("input_tokens") or 0) * IN_TOKEN_USD
-           + (u0.get("output_tokens") or 0) * OUT_TOKEN_USD)
+    if u0.get("cost_in_usd_ticks"):
+        est = u0["cost_in_usd_ticks"] / 1e10  # xAIが返す実際の請求額（1ドル=100億ticks）
+    else:
+        est = ((usage or {}).get("x_search_calls", 0) * X_SEARCH_USD
+               + (u0.get("input_tokens") or 0) * IN_TOKEN_USD
+               + (u0.get("output_tokens") or 0) * OUT_TOKEN_USD)
     _record(est)
-    print(f"今回の目安 {est:.3f}ドル／今月の合計 {spent_this_month():.2f}ドル（上限 {BUDGET_USD}ドル）")
+    print(f"今回の料金 {est:.3f}ドル／今月の合計 {spent_this_month():.2f}ドル（上限 {BUDGET_USD}ドル）")
     print("使用モデル:", data.get("model", model))
     u = data.get("usage") or {}
     print("トークン使用量: 入力", u.get("input_tokens"), "／出力", u.get("output_tokens"),
