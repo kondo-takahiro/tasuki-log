@@ -10,7 +10,7 @@ API_URL = "https://api.x.ai/v1/responses"
 
 RULES = """
 ルール:
-- X検索で見つかった、直近14日以内の公式アカウントや報道機関の投稿だけを根拠にする
+- X検索で見つかった、大学・陸上部の公式アカウントや報道機関の投稿だけを根拠にする
 - 数字・記録・順位・選手名は、検索結果にはっきり書かれているものだけを使う。推測や創作は禁止
 - 確かな情報が見つからなければ、その項目は空文字 "" にする
 - 誹謗中傷やけがの憶測など、選手を傷つける内容は書かない
@@ -70,7 +70,7 @@ def _ask(prompt, model=None):
         "input": [{"role": "user", "content": prompt}],
         "tools": [{
             "type": "x_search",
-            "from_date": (today - dt.timedelta(days=14)).isoformat(),
+            "from_date": os.environ.get("SEARCH_FROM", "2026-01-04"),  # 前回の箱根駅伝のあとから
             "to_date": (today + dt.timedelta(days=1)).isoformat(),
         }],
     }
@@ -99,9 +99,11 @@ def _ask(prompt, model=None):
     if usage:
         print("X検索の使用量:", usage)
     out = _parse_json(_extract_text(data))
-    src = (out.get("source") or "").strip()
-    print("一言の根拠:", src or "（なし）")
-    if out.get("topic") and not src.startswith("https://x.com/"):
+    srcs = out.get("sources") or ([out["source"]] if out.get("source") else [])
+    srcs = [u.strip() for u in srcs if isinstance(u, str) and u.strip().startswith("https://x.com/")]
+    out["sources"] = srcs
+    print("一言の根拠:", ", ".join(srcs) or "（なし）")
+    if out.get("topic") and not srcs:
         print("⚠ 根拠のURLがないので、一言は使いません")
         out["topic"] = ""
     return out
@@ -110,10 +112,16 @@ def _ask(prompt, model=None):
 def school_topic(school, stats):
     prompt = f"""あなたは箱根駅伝の情報を発信するXアカウント「襷ログ」の編集者です。
 第103回箱根駅伝（2027年1月2日・3日）に出場する「{school}」陸上競技部（長距離・駅伝）について、
-X検索で直近の話題を調べ、カウントダウン投稿に添える文章を作ってください。
+前回の箱根駅伝（2026年1月）からこの1年の歩みをX検索で調べ、カウントダウン投稿に添える文章を作ってください。
+
+文章の中身:
+- この1年を通した総括（チームの流れ、主力の成長や記録、新戦力など）を中心にする
+- 直近で特に注目すべき動き（大きな記録、主力の復帰など）があれば、それも短く添える
+- 細かい記録会の結果を並べるのではなく、ファンが「今年のこのチームはこうだ」と分かる内容にする
+- 選手の発言は「」でそのまま引用せず、要約する
 すでに分かっている成績: {"／".join(stats)}（これは繰り返さない）
 {RULES}
-{{"catch": "画像に入れる短い見出し（18文字以内）", "topic": "投稿本文に入れる1〜2文（60文字以内）", "source": "topicの根拠にしたXの投稿のURL"}}
+{{"catch": "画像に入れる短い見出し（18文字以内）", "topic": "投稿本文に入れる1〜2文（80文字以内）", "sources": ["topicの根拠にしたXの投稿のURL（1〜3件）"]}}
 """
     return ask(prompt)
 
@@ -123,6 +131,6 @@ def general_topic(days):
 第103回箱根駅伝（2027年1月2日・3日）まであと{days}日です。
 X検索で直近の箱根駅伝の話題（区間エントリー、注目選手、優勝争いなど）を1つ選び、カウントダウン投稿用の文章を作ってください。
 {RULES}
-{{"title": "話題の見出し（10文字以内）", "catch": "画像に入れる短い一言（18文字以内）", "topic": "投稿本文に入れる1〜2文（70文字以内）", "source": "topicの根拠にしたXの投稿のURL"}}
+{{"title": "話題の見出し（10文字以内）", "catch": "画像に入れる短い一言（18文字以内）", "topic": "投稿本文に入れる1〜2文（80文字以内）", "sources": ["topicの根拠にしたXの投稿のURL（1〜3件）"]}}
 """
     return ask(prompt)

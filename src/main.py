@@ -85,10 +85,10 @@ def main():
     import x_post
     pid = x_post.post(text, img)
     print("投稿しました: https://x.com/i/web/status/" + pid)
-    if g.get("topic") and g.get("source"):
+    if g.get("topic") and g.get("sources"):
         import notify
         name = entry["school"] if entry else (g.get("title") or "箱根駅伝")
-        notify.repost_reminder(f"{today.month}/{today.day} {name}：リポスト候補", g["source"], pid)
+        notify.repost_reminder(f"{today.month}/{today.day} {name}：リポスト候補", g["sources"], pid)
     posted.append(today.isoformat())
     posted_file.write_text(json.dumps(posted, indent=1))
 
