@@ -87,6 +87,9 @@ def _ask(prompt, model=None):
     data = r.json()
     usage = (data.get("usage") or {}).get("server_side_tool_usage_details")
     print("使用モデル:", data.get("model", model))
+    u = data.get("usage") or {}
+    print("トークン使用量: 入力", u.get("input_tokens"), "／出力", u.get("output_tokens"),
+          "／料金(記載があれば)", u.get("cost_in_usd_ticks") or u.get("cost"))
     cites = data.get("citations") or []
     for item in data.get("output", []):
         for c in item.get("content", []) or []:
