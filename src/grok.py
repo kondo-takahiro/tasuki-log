@@ -16,7 +16,7 @@ IN_TOKEN_USD = 1.25 / 1_000_000
 OUT_TOKEN_USD = 2.5 / 1_000_000
 BUDGET_USD = float(os.environ.get("MONTHLY_BUDGET_USD") or 7.5)  # 月の上限（約1,200円）
 MAX_TOOL_CALLS = int(os.environ.get("GROK_MAX_TOOL_CALLS") or 8)
-MAX_TURNS = int(os.environ.get("GROK_MAX_TURNS") or 2)  # 検索→考えるの往復回数（増えるほど高くなる）
+MAX_TURNS = int(os.environ.get("GROK_MAX_TURNS") or 3)  # 検索→考えるの往復回数（増えるほど高くなる）
 DEFAULT_MODEL = "grok-4-1-fast-reasoning"  # 入力0.20ドル/100万トークン（grok-4.7 の10分の1）
 
 
