@@ -49,7 +49,7 @@ def main():
     posted_file = ROOT / "data/posted.json"
     posted = json.loads(posted_file.read_text()) if posted_file.exists() else []
     dry = os.environ.get("DRY_RUN") == "1"
-    if not dry and today.isoformat() in posted:
+    if not dry and os.environ.get("MEDIA_TEST") != "1" and today.isoformat() in posted:
         print(f"{today} はすでに投稿済みなので、何もしません")
         return
     if os.environ.get("GITHUB_EVENT_NAME") == "schedule" and dt.datetime.now(JST).hour < 16:
@@ -74,6 +74,11 @@ def main():
     print(text)
     print(f"----- 文字数 {weighted_len(text)}/280 -----")
 
+    if os.environ.get("MEDIA_TEST") == "1":
+        import x_post
+        ok = x_post.media_test(img)
+        print("→ 画像は投稿できます" if ok else "→ 画像はまだ投稿できません")
+        return
     if dry:
         print("DRY_RUN のため投稿しません。画像:", img)
         return

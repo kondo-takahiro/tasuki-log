@@ -13,6 +13,10 @@ on:
         description: "テスト（投稿しない）"
         type: boolean
         default: true
+      media_test:
+        description: "画像アップロードだけテスト（投稿しない）"
+        type: boolean
+        default: false
       target_date:
         description: "日付を指定してテスト（例 2026-12-10、空欄なら今日）"
         required: false
@@ -44,6 +48,7 @@ jobs:
           X_REFRESH_TOKEN: ${{ secrets.X_REFRESH_TOKEN }}
           DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run && '1' || '0' }}
           TARGET_DATE: ${{ inputs.target_date }}
+          MEDIA_TEST: ${{ inputs.media_test && '1' || '0' }}
         run: python src/main.py
       - name: 画像を保存（確認用）
         if: always()

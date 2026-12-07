@@ -64,6 +64,16 @@ def access_token():
     return tok["access_token"]
 
 
+def media_test(image_path):
+    """投稿はせず、トークン更新と画像アップロードだけ試す"""
+    h = {"Authorization": f"Bearer {access_token()}"}
+    with open(image_path, "rb") as f:
+        r = requests.post("https://api.x.com/2/media/upload", headers=h, timeout=60,
+                          files={"media": f}, data={"media_category": "tweet_image"})
+    print("画像アップロードのテスト:", r.status_code, r.text[:300])
+    return r.status_code < 300
+
+
 def post(text, image_path=None):
     h = {"Authorization": f"Bearer {access_token()}"}
     body = {"text": text}
