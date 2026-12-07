@@ -1,0 +1,59 @@
+name: ランキング投稿
+
+on:
+  workflow_dispatch:
+    inputs:
+      ranking_file:
+        description: "ランキングのJSON（例 data/ranking_10000m.json）"
+        required: true
+      text:
+        description: "本文（改行は \\n）"
+        required: true
+      dry_run:
+        description: "テスト（投稿しない）"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: x-post
+  cancel-in-progress: false
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: sudo apt-get update -q && sudo apt-get install -y -q fonts-noto-cjk fonts-noto-cjk-extra
+      - run: pip install -r requirements.txt
+      - name: 投稿
+        env:
+          X_CLIENT_ID: ${{ secrets.X_CLIENT_ID }}
+          X_CLIENT_SECRET: ${{ secrets.X_CLIENT_SECRET }}
+          X_REFRESH_TOKEN: ${{ secrets.X_REFRESH_TOKEN }}
+          RANKING_FILE: ${{ inputs.ranking_file }}
+          TEXT: ${{ inputs.text }}
+          DRY_RUN: ${{ inputs.dry_run && '1' || '0' }}
+        run: python src/ranking_post.py
+      - name: 画像を保存（確認用）
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ranking-image
+          path: ranking.png
+          if-no-files-found: ignore
+      - name: 新しいXトークンを保存
+        if: always()
+        run: |
+          if [ -n "$(git status --porcelain data/)" ]; then
+            git config user.name "tasuki-log-bot"
+            git config user.email "actions@users.noreply.github.com"
+            git add data/
+            git commit -m "Xトークンを更新"
+            git push
+          fi
