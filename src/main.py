@@ -46,6 +46,16 @@ def main():
         print("箱根駅伝当日以降なので投稿しません")
         return
 
+    posted_file = ROOT / "data/posted.json"
+    posted = json.loads(posted_file.read_text()) if posted_file.exists() else []
+    dry = os.environ.get("DRY_RUN") == "1"
+    if not dry and today.isoformat() in posted:
+        print(f"{today} はすでに投稿済みなので、何もしません")
+        return
+    if os.environ.get("GITHUB_EVENT_NAME") == "schedule" and dt.datetime.now(JST).hour < 16:
+        print("予定より大幅に遅れて動いたため、今回は投稿しません")
+        return
+
     entry = next((e for e in data["schedule"] if e["date"] == today.isoformat()), None)
     if entry:
         g = grok.school_topic(entry["school"], entry["stats"])
@@ -64,11 +74,13 @@ def main():
     print(text)
     print(f"----- 文字数 {weighted_len(text)}/280 -----")
 
-    if os.environ.get("DRY_RUN") == "1":
+    if dry:
         print("DRY_RUN のため投稿しません。画像:", img)
         return
     import x_post
     print("投稿しました: https://x.com/i/web/status/" + x_post.post(text, img))
+    posted.append(today.isoformat())
+    posted_file.write_text(json.dumps(posted, indent=1))
 
 
 if __name__ == "__main__":
