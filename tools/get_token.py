@@ -7,9 +7,18 @@
       → ブラウザが開くので、襷ログのアカウントで「許可」
       → 表示されたリフレッシュトークンを GitHub の X_REFRESH_TOKEN に上書き登録
 """
-import base64, hashlib, http.server, json, secrets, urllib.parse, urllib.request, webbrowser, getpass
+import base64, hashlib, http.server, json, os, secrets, urllib.parse, urllib.request, webbrowser, getpass
 
-REDIRECT = "http://127.0.0.1:8080/callback"
+# GitHub Codespaces（スマホのブラウザ）で動かすときは、転送用のURLを使う
+CS = os.environ.get("CODESPACE_NAME")
+if CS:
+    REDIRECT = f"https://{CS}-8080.{os.environ['GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN']}/callback"
+    HOST = "0.0.0.0"
+else:
+    REDIRECT = "http://127.0.0.1:8080/callback"
+    HOST = "127.0.0.1"
+print("このURLを X Developer Console の Callback URI に追加してください:\n  " + REDIRECT)
+input("追加できたら Enter を押してください ")
 SCOPES = "tweet.read tweet.write users.read media.write offline.access"
 
 cid = input("クライアントID: ").strip()
@@ -42,8 +51,9 @@ class H(http.server.BaseHTTPRequestHandler):
         pass
 
 
-print("ブラウザで許可してください:\n" + url)
-webbrowser.open(url)
-http.server.HTTPServer(("127.0.0.1", 8080), H).handle_request()
+print("\n次のURLを開いて、襷ログのアカウントで「許可」してください:\n" + url)
+if not CS:
+    webbrowser.open(url)
+http.server.HTTPServer((HOST, 8080), H).handle_request()
 print("\nスコープ:", result.get("scope"))
 print("リフレッシュトークン（GitHub の X_REFRESH_TOKEN に登録）:\n" + result.get("refresh_token", "取得できませんでした: " + json.dumps(result)))
