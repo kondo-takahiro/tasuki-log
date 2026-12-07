@@ -23,6 +23,7 @@ on:
 
 permissions:
   contents: write
+  issues: write
 
 concurrency:
   group: x-post
@@ -48,6 +49,7 @@ jobs:
           X_REFRESH_TOKEN: ${{ secrets.X_REFRESH_TOKEN }}
           DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run && '1' || '0' }}
           TARGET_DATE: ${{ inputs.target_date }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           MEDIA_TEST: ${{ inputs.media_test && '1' || '0' }}
         run: python src/main.py
       - name: 画像を保存（確認用）

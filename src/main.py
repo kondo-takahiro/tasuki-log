@@ -83,7 +83,12 @@ def main():
         print("DRY_RUN のため投稿しません。画像:", img)
         return
     import x_post
-    print("投稿しました: https://x.com/i/web/status/" + x_post.post(text, img))
+    pid = x_post.post(text, img)
+    print("投稿しました: https://x.com/i/web/status/" + pid)
+    if g.get("topic") and g.get("source"):
+        import notify
+        name = entry["school"] if entry else (g.get("title") or "箱根駅伝")
+        notify.repost_reminder(f"{today.month}/{today.day} {name}：リポスト候補", g["source"], pid)
     posted.append(today.isoformat())
     posted_file.write_text(json.dumps(posted, indent=1))
 
