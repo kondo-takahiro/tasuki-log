@@ -85,3 +85,32 @@ Actions →「大会結果の速報」→ Run workflow
 ## 費用の上限
 
 Grokの利用額は `data/cost.json` に月ごとに記録しています。カウントダウンと速報を合わせて月7.5ドル（約1,200円）までです。上限に達したら、カウントダウンは一言なしで投稿し、速報はその月は出しません（変数 `RESULTS_BUDGET_USD` で変更可）。
+
+---
+
+# 時間どおりに動かす（cron-job.org）
+
+GitHubの定期実行（schedule）は混むと数時間〜半日遅れることがあるため、外部の無料サービス cron-job.org から
+決まった時刻にワークフローを起動する。GitHubの定期実行は予備として残してある（同じ日に二重投稿はしない）。
+
+## 1. GitHubの合鍵（トークン）を作る
+
+GitHub → Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token
+- Repository access: Only select repositories → `tasuki-log`
+- Permissions → Repository permissions → **Actions: Read and write**（ほかは触らない）
+- 期限は1年などにし、切れる前に作り直す
+
+## 2. cron-job.org にジョブを作る（タイムゾーンは Asia/Tokyo）
+
+共通の設定（ADVANCED）
+- Request method: `POST`
+- Headers: `Authorization: Bearer （トークン）` / `Accept: application/vnd.github+json` / `X-GitHub-Api-Version: 2022-11-28`
+- 成功すると GitHub は `204` を返す
+
+| ジョブ | URL | 時刻 | Request body |
+|---|---|---|---|
+| カウントダウン | `https://api.github.com/repos/kondo-takahiro/tasuki-log/actions/workflows/countdown.yml/dispatches` | 毎日 17:13 と 17:43 | `{"ref":"main","inputs":{"dry_run":"false"}}` |
+| 速報 | `https://api.github.com/repos/kondo-takahiro/tasuki-log/actions/workflows/results.yml/dispatches` | 毎日 11:00〜18:59 の 7・22・37・52分 | `{"ref":"main","inputs":{"dry_run":"false"}}` |
+
+- 速報のジョブは大会のない日も動くが、すぐ終わるだけで費用はかからない（Grokは大会の時間帯しか使わない）
+- 最初は body の `"false"` を `"true"` にして「TEST RUN」し、Actions にテストの実行が出ることを確かめてから `"false"` に戻す
