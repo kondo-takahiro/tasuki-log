@@ -225,16 +225,10 @@ def _status_id(url):
 
 
 def notify_reposts(race, cands, post_id):
-    """候補をNotionのToDoにタスクとして入れる。Notionが使えないときはGitHubのIssueで知らせる"""
-    import notion_task
+    """候補をGitHubのIssueで知らせる（GitHubアプリに通知が届く）"""
     import requests
-    if not cands:
-        return
-    items = [{**c, "quote_text": clean(c.get("quote_text"), 40)} for c in cands]
-    if notion_task.create_task(f"【襷ログ】{race['name']}：リポスト・引用 {len(items)}件", items, post_id):
-        return
     token, repo = os.environ.get("GITHUB_TOKEN"), os.environ.get("GITHUB_REPOSITORY")
-    if not (token and repo):
+    if not (token and repo and cands):
         return
     owner = repo.split("/")[0]
     lines = []

@@ -1,21 +1,14 @@
-"""投稿のあと、根拠にしたポストをリポスト候補として知らせる（Notionのタスク、使えなければGitHubのIssue）"""
+"""投稿のあと、根拠にしたポストをGitHubのIssueで知らせる（GitHubアプリに通知が届く）"""
 import os
 
 import requests
 
 
 def repost_reminder(title, sources, post_id):
-    """NotionのToDoにタスクとして入れる。Notionが使えないときはGitHubのIssueで知らせる"""
-    import notion_task
+    token, repo = os.environ.get("GITHUB_TOKEN"), os.environ.get("GITHUB_REPOSITORY")
     if isinstance(sources, str):
         sources = [sources]
-    if not sources:
-        return
-    items = [{"url": u, "kind": "repost", "why": "今日の投稿の根拠"} for u in sources]
-    if notion_task.create_task(f"【襷ログ】{title}", items, post_id):
-        return
-    token, repo = os.environ.get("GITHUB_TOKEN"), os.environ.get("GITHUB_REPOSITORY")
-    if not (token and repo):
+    if not (token and repo and sources):
         return
     owner = repo.split("/")[0]
     body = (f"@{owner} 今日の投稿の根拠にしたポストです。リポストしたら、このIssueを閉じてください。\n\n"
