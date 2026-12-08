@@ -50,6 +50,9 @@ jobs:
           GROK_MODEL: ${{ vars.GROK_MODEL }}
           MONTHLY_BUDGET_USD: ${{ vars.MONTHLY_BUDGET_USD }}
           SKIP_GROK: ${{ inputs.skip_grok && '1' || '0' }}
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+          NOTION_DATA_SOURCE_ID: ${{ vars.NOTION_DATA_SOURCE_ID }}
+          NOTION_ASSIGNEE_ID: ${{ vars.NOTION_ASSIGNEE_ID }}
           X_CLIENT_ID: ${{ secrets.X_CLIENT_ID }}
           X_CLIENT_SECRET: ${{ secrets.X_CLIENT_SECRET }}
           X_REFRESH_TOKEN: ${{ secrets.X_REFRESH_TOKEN }}
