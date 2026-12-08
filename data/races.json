@@ -1,0 +1,19 @@
+{
+  "_note": "速報する大会の一覧。時刻はすべて日本時間。check_from〜check_until の間に結果を探し、確定していれば1回だけ投稿する。start は大会発表の号砲時刻（2026年12月8日に調べたもの。前回大会の時刻で代用しているものは start_note に書いた）。大会を足したら .github/workflows/results.yml の cron も足すこと（python src/results.py --check で確認できる）。",
+  "races": [
+    {"id": "fukuoka-2026", "date": "2026-12-06", "name": "福岡国際マラソン", "kind": "marathon", "start": "", "test_only": true, "start_note": "終わった大会。Actions の手動実行で race_id に入れて、動作確認に使う", "check_from": "12:00", "check_until": "18:00", "top_n": 3, "japanese_top": true, "tags": ["#福岡国際マラソン"]},
+    {"id": "koukou-w-2026", "date": "2026-12-20", "name": "全国高校駅伝 女子", "kind": "ekiden", "start": "10:20", "check_from": "11:30", "check_until": "14:30", "top_n": 3, "tags": ["#全国高校駅伝", "#都大路"]},
+    {"id": "koukou-m-2026", "date": "2026-12-20", "name": "全国高校駅伝 男子", "kind": "ekiden", "start": "12:30", "check_from": "14:40", "check_until": "17:30", "top_n": 3, "tags": ["#全国高校駅伝", "#都大路"]},
+    {"id": "fujisan-2026", "date": "2026-12-30", "name": "富士山女子駅伝", "kind": "ekiden", "start": "10:00", "start_note": "前回大会の号砲時刻", "check_from": "12:30", "check_until": "15:30", "top_n": 3, "tags": ["#富士山女子駅伝"]},
+    {"id": "newyear-2027", "date": "2027-01-01", "name": "ニューイヤー駅伝", "kind": "ekiden", "start": "09:15", "check_from": "13:55", "check_until": "17:00", "top_n": 3, "tags": ["#ニューイヤー駅伝"]},
+    {"id": "hakone-ouro-2027", "date": "2027-01-02", "name": "第103回箱根駅伝 往路", "kind": "ekiden", "start": "08:00", "start_note": "前回大会の号砲時刻", "check_from": "13:35", "check_until": "17:00", "top_n": 3, "tags": ["#箱根駅伝"]},
+    {"id": "hakone-fukuro-2027", "date": "2027-01-03", "name": "第103回箱根駅伝 総合", "kind": "ekiden", "start": "08:00", "start_note": "前回大会の号砲時刻", "check_from": "13:35", "check_until": "17:00", "top_n": 3, "extra": "総合順位を上位3校、復路1位の大学、シード権（10位以内）争いの結果も分かれば1文で", "tags": ["#箱根駅伝"]},
+    {"id": "kogohai-2027", "date": "2027-01-17", "name": "全国都道府県対抗女子駅伝", "kind": "ekiden", "start": "12:30", "start_note": "前回大会の号砲時刻", "check_from": "14:50", "check_until": "17:30", "top_n": 3, "tags": ["#全国女子駅伝"]},
+    {"id": "tennohai-2027", "date": "2027-01-24", "name": "全国都道府県対抗男子駅伝", "kind": "ekiden", "start": "12:30", "start_note": "前回大会の号砲時刻", "check_from": "14:55", "check_until": "17:30", "top_n": 3, "tags": ["#全国男子駅伝"]},
+    {"id": "osaka-women-2027", "date": "2027-01-31", "name": "大阪国際女子マラソン", "kind": "marathon", "start": "12:15", "check_from": "14:40", "check_until": "17:30", "top_n": 3, "japanese_top": true, "tags": ["#大阪国際女子マラソン"]},
+    {"id": "beppu-2027", "date": "2027-02-07", "name": "別府大分毎日マラソン", "kind": "marathon", "start": "12:00", "check_from": "14:15", "check_until": "17:00", "top_n": 3, "japanese_top": true, "tags": ["#別府大分毎日マラソン"]},
+    {"id": "osaka-2027", "date": "2027-02-28", "name": "大阪マラソン", "kind": "marathon", "start": "", "start_note": "号砲時刻は未確認（要項の発表待ち）", "check_from": "11:30", "check_until": "15:00", "top_n": 3, "japanese_top": true, "tags": ["#大阪マラソン"]},
+    {"id": "tokyo-2027", "date": "2027-03-07", "name": "東京マラソン", "kind": "marathon", "start": "09:10", "check_from": "11:20", "check_until": "15:00", "top_n": 3, "japanese_top": true, "extra": "男子と女子を分けて、それぞれ優勝者と日本人トップ", "tags": ["#東京マラソン"]},
+    {"id": "nagoya-2027", "date": "2027-03-14", "name": "名古屋ウィメンズマラソン", "kind": "marathon", "start": "09:10", "start_note": "前回大会の号砲時刻", "check_from": "11:40", "check_until": "15:00", "top_n": 3, "japanese_top": true, "tags": ["#名古屋ウィメンズマラソン"]}
+  ]
+}

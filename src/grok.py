@@ -79,22 +79,23 @@ def _latest_model(key):
     return ids[0] if ids else None
 
 
-def ask(prompt):
+def ask(prompt, tools=None, budget=None, require_x_sources=True):
     """Grokが失敗しても投稿は止めない（一言なしで投稿する）"""
     try:
-        return _ask(prompt)
+        return _ask(prompt, tools=tools, budget=budget, require_x_sources=require_x_sources)
     except Exception as e:  # noqa: BLE001
         print("⚠ Grokの呼び出しに失敗したので、一言なしで進めます:", e)
         return {}
 
 
-def _ask(prompt, model=None):
+def _ask(prompt, model=None, tools=None, budget=None, require_x_sources=True):
     key = os.environ.get("XAI_API_KEY")
     if not key or os.environ.get("SKIP_GROK") == "1":
         return {}
+    budget = BUDGET_USD if budget is None else budget
     spent = spent_this_month()
-    if spent >= BUDGET_USD:
-        print(f"今月のGrok利用額の目安が上限に達したため（{spent:.2f}/{BUDGET_USD}ドル）、一言なしで投稿します")
+    if spent >= budget:
+        print(f"今月のGrok利用額の目安が上限に達したため（{spent:.2f}/{budget}ドル）、Grokを使いません")
         return {}
     today = dt.date.today()
     model = model or os.environ.get("GROK_MODEL") or DEFAULT_MODEL
@@ -103,7 +104,7 @@ def _ask(prompt, model=None):
         "input": [{"role": "user", "content": prompt}],
         "max_tool_calls": MAX_TOOL_CALLS,
         "max_turns": MAX_TURNS,
-        "tools": [{
+        "tools": tools or [{
             "type": "x_search",
             "from_date": os.environ.get("SEARCH_FROM", "2026-01-04"),  # 前回の箱根駅伝のあとから
             "to_date": (today + dt.timedelta(days=1)).isoformat(),
@@ -122,7 +123,7 @@ def _ask(prompt, model=None):
         new = _latest_model(key)
         print(f"モデル {model} が使えないため {new} で再実行します")
         if new and new != model:
-            return _ask(prompt, new)
+            return _ask(prompt, new, tools=tools, budget=budget, require_x_sources=require_x_sources)
     if r.status_code >= 300:
         raise RuntimeError(f"{r.status_code}: {r.text[:500]}")
     data = r.json()
@@ -152,6 +153,9 @@ def _ask(prompt, model=None):
     if usage:
         print("X検索の使用量:", usage)
     out = _parse_json(_extract_text(data))
+    if not require_x_sources:
+        out["_citations"] = list(dict.fromkeys(cites))
+        return out
     srcs = out.get("sources") or ([out["source"]] if out.get("source") else [])
     srcs = [u.strip() for u in srcs if isinstance(u, str) and u.strip().startswith("https://x.com/")]
     out["sources"] = srcs
