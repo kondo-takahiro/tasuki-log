@@ -8,7 +8,7 @@ Grok（Web検索つき）で結果を調べる。結果が確定していれば�
   DRY_RUN=1        投稿せずに文章だけ作る（テスト用）
   NOW              時刻を指定してテスト（例 2027-01-02T14:00）
   RACE_ID          この大会だけを調べる（時刻の判定を飛ばす。テスト用）
-  RESULTS_BUDGET_USD  速報に使ってよいGrokの月の上限（カウントダウンと合計した額。既定 10ドル）
+  RESULTS_BUDGET_USD  速報に使ってよいGrokの月の上限（カウントダウンと合計した額。既定 7.5ドル）
 
 使い方:
   python src/results.py          いまの時刻に調べるべき大会を処理する
@@ -30,8 +30,8 @@ JST = dt.timezone(dt.timedelta(hours=9))
 RACES_FILE = ROOT / "data/races.json"
 POSTED_FILE = ROOT / "data/results_posted.json"
 WORKFLOW = ROOT / ".github/workflows/results.yml"
-# カウントダウン（上限7.5ドル）が先に予算を使っても、速報だけはもう少し使えるようにする
-BUDGET_USD = float(os.environ.get("RESULTS_BUDGET_USD") or 10)
+# カウントダウンと合わせて月7.5ドル（約1,200円）まで。運用方針の上限を超えない
+BUDGET_USD = float(os.environ.get("RESULTS_BUDGET_USD") or 7.5)
 MEDALS = ["🥇", "🥈", "🥉", "4位", "5位"]
 
 
