@@ -81,8 +81,10 @@ def prompt_for(race):
 - 大会の公式サイト・主催の報道機関・大手の報道機関の記事だけを根拠にする
 - 順位・名前・記録は、検索結果にはっきり書かれているものだけを使う。推測や創作は禁止
 - 結果がまだ出ていない、または情報が食い違っていて確かでないときは finished を false にする
+- 大会が中止・中断（途中で打ち切り）になったと公式や報道で発表されているときは、finished を false、cancelled を true にし、
+  理由を cancel_reason に（30文字以内）、根拠の記事を sources に入れる
 - 出力は次のJSONだけ。前置きやコードブロックは付けない
-{{"finished": true, "results": [{{"rank": 1, "category": "男子／女子の区別がある大会だけ書く。なければ空文字", "name": "チーム名または選手名", "team": "マラソンの選手の所属（駅伝なら空文字）", "time": "2:05:31 の形"}}], "japanese_top": [{{"category": "", "rank": 0, "name": "", "team": "", "time": ""}}], "notes": ["大会新記録"], "comment": "", "sources": ["根拠にした記事のURL（2件以上、別々のサイト）"]}}
+{{"finished": true, "cancelled": false, "cancel_reason": "", "results": [{{"rank": 1, "category": "男子／女子の区別がある大会だけ書く。なければ空文字", "name": "チーム名または選手名", "team": "マラソンの選手の所属（駅伝なら空文字）", "time": "2:05:31 の形"}}], "japanese_top": [{{"category": "", "rank": 0, "name": "", "team": "", "time": ""}}], "notes": ["大会新記録"], "comment": "", "sources": ["根拠にした記事のURL（2件以上、別々のサイト）"]}}
 """
 
 
@@ -92,6 +94,32 @@ def fetch_result(race):
 
 
 TIME_RE = re.compile(r"^\d{1,2}:\d{2}(:\d{2})?$")
+
+
+def check_cancelled(res):
+    """中止と判断してよいか（根拠のサイトが1つ以上ある）。よければ根拠のURLを返す"""
+    if not res or res.get("cancelled") is not True:
+        return None
+    srcs = [u for u in (res.get("sources") or []) if isinstance(u, str) and u.startswith("http")]
+    srcs += res.get("_citations") or []
+    srcs = list(dict.fromkeys(srcs))
+    return srcs or None
+
+
+def notify_cancelled(race, reason, srcs):
+    """中止をGitHubのIssueで知らせる（Xには投稿しない）"""
+    import requests
+    token, repo = os.environ.get("GITHUB_TOKEN"), os.environ.get("GITHUB_REPOSITORY")
+    if not (token and repo):
+        return
+    owner = repo.split("/")[0]
+    body = (f"@{owner} {race['name']} は中止（または中断）と判断したので、この大会の速報は止めました。"
+            f"Xには投稿していません。\n\n**理由**：{reason or '（記載なし）'}\n\n**根拠にした記事**\n"
+            + "\n".join(srcs) + "\n\n間違いなら、data/results_posted.json からこの大会の行を消すと、確認を再開します。")
+    r = requests.post(f"https://api.github.com/repos/{repo}/issues", timeout=30,
+                      headers={"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json"},
+                      json={"title": f"大会中止：{race['name']}", "body": body, "labels": ["速報"]})
+    print("中止のお知らせ:", r.status_code, r.json().get("html_url", r.text[:200]))
 
 
 def validate(race, res):
@@ -319,6 +347,19 @@ def run():
             continue
         print(f"===== {race['name']} の結果を調べます")
         res = fetch_result(race)
+        csrcs = check_cancelled(res)
+        if csrcs:
+            reason = clean(res.get("cancel_reason"), 30)
+            print(f"→ 中止と判断しました：{reason}。この大会の確認を止めます（Xには投稿しません）")
+            print("根拠:", *csrcs, sep="\n  ")
+            if dry:
+                print("DRY_RUN のため記録とお知らせはしません")
+                continue
+            posted[race["id"]] = {"cancelled": True, "reason": reason, "reposts_done": True,
+                                  "at": now.isoformat(timespec="minutes")}
+            POSTED_FILE.write_text(json.dumps(posted, indent=1, ensure_ascii=False))
+            notify_cancelled(race, reason, csrcs)
+            continue
         why = validate(race, res)
         if why:
             print(f"→ 今回は投稿しません：{why}。次の起動でもう一度調べます")
