@@ -1,0 +1,72 @@
+name: 大会結果の速報
+
+on:
+  schedule:
+    # 大会の日だけ、結果が出るころに15分おきに起動する（時刻はUTC＝日本時間−9時間）。
+    # 大会を足したら data/races.json と一緒にここも足し、python src/results.py --check で確認する
+    - cron: "7-59/15 2-8 20 12 *"   # 12/20 全国高校駅伝（女子・男子）
+    - cron: "7-59/15 3-6 30 12 *"   # 12/30 富士山女子駅伝
+    - cron: "7-59/15 4-7 1 1 *"     # 1/1 ニューイヤー駅伝
+    - cron: "7-59/15 4-7 2,3 1 *"   # 1/2・1/3 箱根駅伝
+    - cron: "7-59/15 5-8 17 1 *"    # 1/17 全国女子駅伝
+    - cron: "7-59/15 5-8 24 1 *"    # 1/24 全国男子駅伝
+    - cron: "7-59/15 5-8 31 1 *"    # 1/31 大阪国際女子マラソン
+    - cron: "7-59/15 5-7 7 2 *"     # 2/7 別府大分毎日マラソン
+    - cron: "7-59/15 2-5 28 2 *"    # 2/28 大阪マラソン
+    - cron: "7-59/15 2-5 7 3 *"     # 3/7 東京マラソン
+    - cron: "7-59/15 2-5 14 3 *"    # 3/14 名古屋ウィメンズマラソン
+  workflow_dispatch:
+    inputs:
+      race_id:
+        description: "この大会を今すぐ調べる（data/races.json の id。空欄なら時刻で自動判定）"
+        required: false
+      dry_run:
+        description: "テスト（投稿しない）"
+        type: boolean
+        default: true
+      test_reposts:
+        description: "テストでリポスト候補の検索も試す（X検索の費用がかかる）"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: x-post
+  cancel-in-progress: false
+
+jobs:
+  results:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests cryptography
+      - name: 結果を調べて速報
+        env:
+          XAI_API_KEY: ${{ secrets.XAI_API_KEY }}
+          GROK_MODEL: ${{ vars.GROK_MODEL }}
+          RESULTS_BUDGET_USD: ${{ vars.RESULTS_BUDGET_USD }}
+          X_CLIENT_ID: ${{ secrets.X_CLIENT_ID }}
+          X_CLIENT_SECRET: ${{ secrets.X_CLIENT_SECRET }}
+          X_REFRESH_TOKEN: ${{ secrets.X_REFRESH_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RACE_ID: ${{ inputs.race_id }}
+          TEST_REPOSTS: ${{ inputs.test_reposts && '1' || '0' }}
+          DRY_RUN: ${{ (github.event_name == 'workflow_dispatch' && inputs.dry_run) && '1' || '0' }}
+        run: python src/results.py
+      - name: 新しいXトークンと投稿記録を保存
+        if: always()
+        run: |
+          if [ -n "$(git status --porcelain data/)" ]; then
+            git config user.name "tasuki-log-bot"
+            git config user.email "actions@users.noreply.github.com"
+            git add data/
+            git commit -m "速報の投稿記録を更新"
+            git pull --rebase
+            git push
+          fi
