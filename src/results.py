@@ -281,7 +281,7 @@ def repost_due(now, races, posted):
     out = []
     for r in races:
         p = posted.get(r["id"])
-        if not p or p.get("reposts_done"):
+        if not p or not p.get("post_id") or p.get("reposts_done"):
             continue
         end = at(r["date"], r["check_until"])
         if now.date() != end.date() or now > end + dt.timedelta(minutes=30):
@@ -371,18 +371,26 @@ def run():
         print(f"----- 文字数 {weighted_len(text)}/280 -----")
         print("根拠:", *res["sources"], sep="\n  ")
         if dry:
-            print("DRY_RUN のため投稿しません")
+            print("DRY_RUN のため下書きも作りません")
             if os.environ.get("RACE_ID") and os.environ.get("TEST_REPOSTS") == "1":
                 do_reposts(race, {race["id"]: {}}, dry)
             continue
-        import x_post
-        pid = x_post.post(text)
-        print("投稿しました: https://x.com/i/web/status/" + pid)
-        posted[race["id"]] = {"post_id": pid, "at": now.isoformat(timespec="minutes")}
+        # すぐには投稿しない。下書きにして、Takaさんの確認を待つ（投稿は publish.py）
+        import drafts
+        draft_id = f"results-{race['id']}"
+        drafts.save(draft_id, "results", text, None, meta={"race_id": race["id"], "name": race["name"],
+                                                         "sources": res["sources"]})
+        posted[race["id"]] = {"draft": draft_id, "at": now.isoformat(timespec="minutes")}
         POSTED_FILE.write_text(json.dumps(posted, indent=1, ensure_ascii=False))
-        notify_sources(race, res, pid)
-        if os.environ.get("RACE_ID"):
-            do_reposts(race, posted, dry)  # 手動で動かしたときは、その場で候補も探す
+
+
+def record_published(race_id, post_id, sources):
+    """下書きが投稿されたあとに呼ぶ（publish.py から）。リポスト候補探しはこの時刻から60分後"""
+    race = next(r for r in load_races() if r["id"] == race_id)
+    posted = load_posted()
+    posted[race_id] = {"post_id": post_id, "at": dt.datetime.now(JST).isoformat(timespec="minutes")}
+    POSTED_FILE.write_text(json.dumps(posted, indent=1, ensure_ascii=False))
+    notify_sources(race, {"sources": sources}, post_id)
 
 
 def check():
