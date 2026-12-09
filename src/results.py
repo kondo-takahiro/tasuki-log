@@ -102,7 +102,7 @@ def check_cancelled(res):
         return None
     srcs = [u for u in (res.get("sources") or []) if isinstance(u, str) and u.startswith("http")]
     srcs += res.get("_citations") or []
-    srcs = list(dict.fromkeys(srcs))
+    srcs = list(dict.fromkeys(srcs))[:6]  # お知らせが長くならないよう6件まで
     return srcs or None
 
 
@@ -138,7 +138,7 @@ def validate(race, res):
     if len(domains) < 2:
         return f"根拠のサイトが2つ未満（{', '.join(domains) or 'なし'}）"
     res["results"] = rows
-    res["sources"] = list(dict.fromkeys(srcs))
+    res["sources"] = list(dict.fromkeys(srcs))[:6]
     return None
 
 
