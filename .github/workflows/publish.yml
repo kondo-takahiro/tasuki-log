@@ -1,0 +1,58 @@
+name: 下書きを投稿
+
+# Takaさんが下書きを確認してOKを出したら動かす（Claudeのスケジュールタスク、または手動）
+on:
+  workflow_dispatch:
+    inputs:
+      draft_id:
+        description: "投稿する下書き（例 countdown-2026-12-10 / results-hakone-ouro-2027）"
+        required: true
+      text:
+        description: "本文を直すときだけ入力（改行は \\n。空欄なら下書きのまま）"
+        required: false
+      dry_run:
+        description: "テスト（投稿しない）"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: x-post
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: 投稿
+        env:
+          XAI_API_KEY: ${{ secrets.XAI_API_KEY }}
+          GROK_MODEL: ${{ vars.GROK_MODEL }}
+          RESULTS_BUDGET_USD: ${{ vars.RESULTS_BUDGET_USD }}
+          X_CLIENT_ID: ${{ secrets.X_CLIENT_ID }}
+          X_CLIENT_SECRET: ${{ secrets.X_CLIENT_SECRET }}
+          X_REFRESH_TOKEN: ${{ secrets.X_REFRESH_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DRAFT_ID: ${{ inputs.draft_id }}
+          TEXT: ${{ inputs.text }}
+          DRY_RUN: ${{ inputs.dry_run && '1' || '0' }}
+        run: python src/publish.py
+      - name: 新しいXトークンと投稿記録を保存
+        if: always()
+        run: |
+          if [ -n "$(git status --porcelain data/)" ]; then
+            git config user.name "tasuki-log-bot"
+            git config user.email "actions@users.noreply.github.com"
+            git add data/
+            git commit -m "下書きを投稿：${{ inputs.draft_id }}"
+            git pull --rebase
+            git push
+          fi

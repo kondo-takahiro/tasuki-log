@@ -1,7 +1,8 @@
 """襷ログ 箱根カウントダウン自動投稿
 
 環境変数:
-  DRY_RUN=1      投稿せずに文章と画像だけ作る（テスト用）
+  DRY_RUN=1      下書きも作らずに文章と画像だけ作る（テスト用）
+  ふだんは投稿せず、data/drafts/ に下書きを作る。投稿は確認のあと src/publish.py で行う
   TARGET_DATE    日付を指定してテスト（例 2026-12-10）
 """
 import datetime as dt
@@ -52,6 +53,11 @@ def main():
     if not dry and os.environ.get("MEDIA_TEST") != "1" and today.isoformat() in posted:
         print(f"{today} はすでに投稿済みなので、何もしません")
         return
+    import drafts
+    draft_id = f"countdown-{today.isoformat()}"
+    if not dry and os.environ.get("MEDIA_TEST") != "1" and drafts.exists(draft_id):
+        print(f"{today} の下書きはもう作ってあるので、何もしません（{drafts.load(draft_id)['status']}）")
+        return
     if os.environ.get("GITHUB_EVENT_NAME") == "schedule" and dt.datetime.now(JST).hour < 16:
         print("予定より大幅に遅れて動いたため、今回は投稿しません")
         return
@@ -80,17 +86,14 @@ def main():
         print("→ 画像は投稿できます" if ok else "→ 画像はまだ投稿できません")
         return
     if dry:
-        print("DRY_RUN のため投稿しません。画像:", img)
+        print("DRY_RUN のため下書きも作りません。画像:", img)
         return
-    import x_post
-    pid = x_post.post(text, img)
-    print("投稿しました: https://x.com/i/web/status/" + pid)
-    if g.get("topic") and g.get("sources"):
-        import notify
-        name = entry["school"] if entry else (g.get("title") or "箱根駅伝")
-        notify.repost_reminder(f"{today.month}/{today.day} {name}：リポスト候補", g["sources"], pid)
-    posted.append(today.isoformat())
-    posted_file.write_text(json.dumps(posted, indent=1))
+    # すぐには投稿しない。下書きにして、Takaさんの確認を待つ（投稿は publish.py）
+    name = entry["school"] if entry else (g.get("title") or "箱根駅伝")
+    drafts.save(draft_id, "countdown", text, img, meta={
+        "date": today.isoformat(), "name": name,
+        "sources": g.get("sources") if g.get("topic") else [],
+    })
 
 
 if __name__ == "__main__":

@@ -21,7 +21,7 @@ on:
         description: "この大会を今すぐ調べる（data/races.json の id。空欄なら時刻で自動判定）"
         required: false
       dry_run:
-        description: "テスト（投稿しない）"
+        description: "テスト（下書きも作らない）"
         type: boolean
         default: true
       test_reposts:
