@@ -12,10 +12,13 @@ import requests  # noqa: E402
 import x_post  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
-data = json.loads((ROOT / "data/schools.json").read_text(encoding="utf-8"))
-e = next(x for x in data["schedule"] if x["date"] == os.environ["SCHOOL_DATE"])
-img = image.make(int(os.environ["DAYS"]), e["school"], e["stats"], e.get("catch", ""), "manual.png",
-                 color=e["color"], stripe=e.get("stripe", "#FFFFFF"))
+if os.environ.get("IMAGE"):
+    img = str(ROOT / os.environ["IMAGE"])  # リポジトリに置いた画像をそのまま使う
+else:
+    data = json.loads((ROOT / "data/schools.json").read_text(encoding="utf-8"))
+    e = next(x for x in data["schedule"] if x["date"] == os.environ["SCHOOL_DATE"])
+    img = image.make(int(os.environ["DAYS"]), e["school"], e["stats"], e.get("catch", ""), "manual.png",
+                     color=e["color"], stripe=e.get("stripe", "#FFFFFF"))
 text = os.environ["TEXT"].replace("\\n", "\n")
 print(text)
 pid = x_post.post(text, img)
