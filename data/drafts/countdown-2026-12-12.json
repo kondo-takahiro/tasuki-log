@@ -1,7 +1,7 @@
 {
  "id": "countdown-2026-12-12",
  "kind": "countdown",
- "status": "pending",
+ "status": "published",
  "text": "⏳箱根駅伝まであと21日\n今日の注目：創価大学\n前回8位（シード）\n全日本大学駅伝で大学史上初の3位。1年生トリオの活躍でチームの勢いが増した。\n#襷ログ #箱根駅伝",
  "image": "data/drafts/countdown-2026-12-12.png",
  "created_at": "2026-12-12T17:14+09:00",
@@ -12,5 +12,7 @@
    "https://x.com/soka_univ/status/2116756473804107937",
    "https://x.com/runclip_jp/status/2131660330610638900"
   ]
- }
+ },
+ "post_id": "2131664330013732977",
+ "published_at": "2026-12-12T17:15+09:00"
 }
