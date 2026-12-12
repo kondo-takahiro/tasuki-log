@@ -19,6 +19,6 @@ for i,(k,v,c) in enumerate(rows):
     y=220+i*95
     d.text((60,y),k,font=font("bold",30),fill=GRAY)
     d.text((60,y+38),v,font=fit(d,v,"black",42,1000),fill=c)
-d.text((60,H-100),"記録が出ていない1年生3人が平均に入っていない",font=font("bold",26),fill=GRAY)
+d.text((60,H-108),"報知の試算（過去の駅伝などから）では3位相当",font=font("black",34),fill=GOLD)
 d.text((60,H-55),"丸数字は学年。第103回箱根駅伝 2027.1.2-3",font=font("bold",22),fill=GRAY)
 img.save("posts/waseda_heikin.png")
