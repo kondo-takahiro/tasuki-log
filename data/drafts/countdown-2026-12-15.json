@@ -1,7 +1,7 @@
 {
  "id": "countdown-2026-12-15",
  "kind": "countdown",
- "status": "pending",
+ "status": "published",
  "text": "⏳箱根駅伝まであと18日\n今日の注目：東洋大学\n予選会1位通過／前回14位\n新主将薄根のもとチームを一から作り、宮崎優が予選会日本人トップで牽引\n#襷ログ #箱根駅伝",
  "image": "data/drafts/countdown-2026-12-15.png",
  "created_at": "2026-12-15T17:14+09:00",
@@ -13,5 +13,7 @@
    "https://x.com/Getsuriku/status/2007626646443151639",
    "https://x.com/webSportiva/status/2130256145747186118"
   ]
- }
+ },
+ "post_id": "2132751320591351824",
+ "published_at": "2026-12-15T17:15+09:00"
 }
