@@ -79,7 +79,7 @@ def next_day(e):
 
 
 def report(data, start="", end="9999"):
-    rows = sorted((e["at"], e) for e in data["posts"].values() if start <= e["at"][:10] <= end)
+    rows = sorted(((e["at"], e) for e in data["posts"].values() if start <= e["at"][:10] <= end), key=lambda x: x[0])
     print("フォロワー:", {d: n for d, n in sorted(data["followers"].items()) if start <= d <= end})
     print("\n投稿日時 | 種類 | 最新(表示/いいね/RT/返信/引用/保存) | 翌日値の表示 | 書き出し")
     groups = {}
