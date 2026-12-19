@@ -118,3 +118,11 @@ GitHubの定期実行（schedule）は混むと数時間〜半日遅れること
 4. 投稿後の確認用Issue・リポスト候補のIssueはこれまでどおり
 
 手動で投稿するときは、Actions →「下書きを投稿」で `draft_id`（例 `countdown-2026-12-10`）を入れて実行する。
+
+---
+
+# 反応の記録と改善（PDCA）
+
+- `metrics.yml` が毎日22:41ごろに直近10件の投稿の反応とフォロワー数を読み、`data/metrics.json` に残す（Grokは使わない。月100円ほど）
+- `python src/metrics.py --report 2026-12-21 2026-12-27` で期間を指定して表にできる（料金はかからない）
+- 毎週日曜夜にClaudeのスケジュールタスクが振り返り、翌週試すことを1つ `docs/kaizen.md` に書く

@@ -1,0 +1,49 @@
+name: 反応の記録
+
+# 投稿はしない。表示回数・いいね・フォロワー数などを読んで data/metrics.json に残す
+on:
+  schedule:
+    # 日本時間 22:41。投稿の時間帯（11〜20時台）と重ならない時刻にしている
+    - cron: "41 13 * * *"
+  workflow_dispatch:
+    inputs:
+      count:
+        description: "読む投稿の数（5〜100。料金は件数で決まる）"
+        required: false
+        default: "10"
+
+permissions:
+  contents: write
+
+# Xのトークンは使うたびに変わるので、投稿のワークフローと同時に動かさない
+concurrency:
+  group: x-post
+  cancel-in-progress: false
+
+jobs:
+  metrics:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests cryptography
+      - name: 反応を記録
+        env:
+          X_CLIENT_ID: ${{ secrets.X_CLIENT_ID }}
+          X_CLIENT_SECRET: ${{ secrets.X_CLIENT_SECRET }}
+          X_REFRESH_TOKEN: ${{ secrets.X_REFRESH_TOKEN }}
+          COUNT: ${{ inputs.count }}
+        run: python src/metrics.py
+      - name: 新しいXトークンと記録を保存
+        if: always()
+        run: |
+          if [ -n "$(git status --porcelain data/)" ]; then
+            git config user.name "tasuki-log-bot"
+            git config user.email "actions@users.noreply.github.com"
+            git add data/
+            git commit -m "反応を記録"
+            git pull --rebase
+            git push
+          fi

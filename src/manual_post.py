@@ -27,3 +27,10 @@ if os.environ.get("DELETE_ID"):
     r = requests.delete("https://api.x.com/2/tweets/" + os.environ["DELETE_ID"], timeout=30,
                         headers={"Authorization": f"Bearer {x_post.access_token()}"})
     print("古い投稿の削除:", r.status_code, r.text[:200])
+    if r.status_code < 300:  # 差し替えの記録（週の振り返りで修正の数を見る）
+        import datetime as dt
+        f = ROOT / "data/corrections.json"
+        log = json.loads(f.read_text(encoding="utf-8")) if f.exists() else []
+        log.append({"at": dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).isoformat(timespec="minutes"),
+                    "old_id": os.environ["DELETE_ID"], "new_id": pid})
+        f.write_text(json.dumps(log, indent=1), encoding="utf-8")
