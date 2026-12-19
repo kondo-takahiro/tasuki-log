@@ -1,0 +1,23 @@
+name: ずんだもんの声を作る（見本）
+# 投稿はしない。VOICEVOX公式エンジンで音声を作り、このブランチに保存するだけ
+on:
+  push:
+    branches: [voice-sample]
+    paths: ["voice/lines.json", "voice/make.py", ".github/workflows/voice.yml"]
+permissions:
+  contents: write
+jobs:
+  voice:
+    runs-on: ubuntu-latest
+    services:
+      voicevox:
+        image: voicevox/voicevox_engine:cpu-latest
+        ports: ["50021:50021"]
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          for i in $(seq 60); do curl -sf http://127.0.0.1:50021/version && break; sleep 2; done
+          python3 voice/make.py
+          git config user.name "tasuki-log-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add voice && git commit -m "音声の見本" && git push
