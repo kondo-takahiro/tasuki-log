@@ -37,7 +37,7 @@ def draft_kinds():
 
 def kind_of(post, drafts):
     if post["id"] in drafts:
-        return {"countdown": "カウントダウン", "results": "速報"}.get(drafts[post["id"]], drafts[post["id"]])
+        return {"countdown": "カウントダウン", "results": "速報", "flash": "優勝速報"}.get(drafts[post["id"]], drafts[post["id"]])
     if any(r["type"] == "replied_to" for r in post.get("referenced_tweets", [])):
         return "返信"
     if "箱根駅伝まであと" in post["text"]:
