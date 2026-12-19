@@ -1,7 +1,7 @@
 {
  "id": "countdown-2026-12-19",
  "kind": "countdown",
- "status": "pending",
+ "status": "published",
  "text": "⏳箱根駅伝まであと14日\n今日の注目：東京農業大学\n予選会5位通過／前回18位\n#襷ログ #箱根駅伝",
  "image": "data/drafts/countdown-2026-12-19.png",
  "created_at": "2026-12-19T17:14+09:00",
@@ -9,5 +9,7 @@
   "date": "2026-12-19",
   "name": "東京農業大学",
   "sources": []
- }
+ },
+ "post_id": "2134200959865590179",
+ "published_at": "2026-12-19T17:15+09:00"
 }
