@@ -73,8 +73,9 @@ def update(data, me, posts, today, drafts):
 
 
 def next_day(e):
-    """翌日値。まだなければ None"""
-    days = sorted(d for d in e["hist"] if d > e["at"][:10])
+    """翌日値（投稿の1〜2日後の記録）。なければ None"""
+    limit = (dt.date.fromisoformat(e["at"][:10]) + dt.timedelta(days=2)).isoformat()
+    days = sorted(d for d in e["hist"] if e["at"][:10] < d <= limit)
     return e["hist"][days[0]] if days else None
 
 
