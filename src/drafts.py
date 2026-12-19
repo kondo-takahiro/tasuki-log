@@ -40,7 +40,7 @@ def save(draft_id, kind, text, image=None, meta=None):
     d = {"id": draft_id, "kind": kind, "status": "pending", "text": text, "image": img_rel,
          "created_at": dt.datetime.now(JST).isoformat(timespec="minutes"), "meta": meta or {}}
     path(draft_id).write_text(json.dumps(d, indent=1, ensure_ascii=False), encoding="utf-8")
-    print(f"下書きを保存しました: {path(draft_id).relative_to(ROOT)}（Takaさんの確認待ち）")
+    print(f"下書きを保存しました: {path(draft_id).relative_to(ROOT)}（投稿待ち）")
     return d
 
 
