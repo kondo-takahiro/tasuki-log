@@ -28,6 +28,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          # 順番待ちのあと、起動時点ではなく最新のデータで動かす
+          ref: ${{ github.ref_name }}
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -47,12 +50,6 @@ jobs:
         run: python src/publish.py
       - name: 新しいXトークンと投稿記録を保存
         if: always()
-        run: |
-          if [ -n "$(git status --porcelain data/)" ]; then
-            git config user.name "tasuki-log-bot"
-            git config user.email "actions@users.noreply.github.com"
-            git add data/
-            git commit -m "下書きを投稿：${{ inputs.draft_id }}"
-            git pull --rebase
-            git push
-          fi
+        env:
+          DRAFT_ID: ${{ inputs.draft_id }}
+        run: python tools/save_data.py "下書きを投稿：$DRAFT_ID"
