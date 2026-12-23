@@ -1,7 +1,7 @@
 {
  "id": "countdown-2026-12-23",
  "kind": "countdown",
- "status": "pending",
+ "status": "published",
  "text": "⏳箱根駅伝まであと10日\n今日の注目：日本体育大学\n予選会9位通過／前回15位\n今年はシード権獲得を目指し、チーム一丸で準備を進めている。\n#襷ログ #箱根駅伝",
  "image": "data/drafts/countdown-2026-12-23.png",
  "created_at": "2026-12-23T17:14+09:00",
@@ -11,5 +11,7 @@
   "sources": [
    "https://x.com/Getsuriku/status/2135637555404267526"
   ]
- }
+ },
+ "post_id": "2135650325952401732",
+ "published_at": "2026-12-23T17:14+09:00"
 }
