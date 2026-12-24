@@ -1,7 +1,7 @@
 {
  "id": "countdown-2026-12-24",
  "kind": "countdown",
- "status": "pending",
+ "status": "published",
  "text": "⏳箱根駅伝まであと9日\n今日の注目：法政大学\n予選会10位通過／前回は不出場\n#襷ログ #箱根駅伝",
  "image": "data/drafts/countdown-2026-12-24.png",
  "created_at": "2026-12-24T17:14+09:00",
@@ -9,5 +9,7 @@
   "date": "2026-12-24",
   "name": "法政大学",
   "sources": []
- }
+ },
+ "post_id": "2136012764321661245",
+ "published_at": "2026-12-24T17:15+09:00"
 }
