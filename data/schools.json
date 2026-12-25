@@ -22,5 +22,15 @@
     {"date": "2026-12-22", "school": "神奈川大学", "stats": ["予選会8位通過", "前回13位"], "color": "#3E3A8F", "stripe": "#FFFFFF", "color_checked": true},
     {"date": "2026-12-23", "school": "日本体育大学", "stats": ["予選会9位通過", "前回15位"], "color": "#FFFFFF", "stripe": "#A1A3A6", "color_checked": true},
     {"date": "2026-12-24", "school": "法政大学", "stats": ["予選会10位通過", "前回は不出場"], "color": "#EE7800", "stripe": "#00247D", "color_checked": true}
+  ],
+  "_note_topics": "topics は学校紹介が終わった日の話題（報道・公式で確かめた事実だけ）。Grokは使わない。2026-12-26 Takaさん決定。",
+  "topics": [
+    {"date": "2026-12-26", "title": "関東学生連合", "stats": ["予選会で敗れた大学から選ばれた16人", "記録は参考記録"], "catch": "21チーム目としてオープン参加", "color": "#8A8F99", "stripe": "#FFFFFF"},
+    {"date": "2026-12-27", "title": "前回大会", "stats": ["青山学院大学が3連覇", "総合10時間37分34秒の大会新"], "catch": "4連覇なるか", "color": "#00A95F", "stripe": "#FFFFFF"},
+    {"date": "2026-12-28", "title": "早稲田の三冠挑戦", "stats": ["出雲1位（大会新）", "全日本1位（大会新）"], "catch": "史上初・2度目の三冠へ", "color": "#862633", "stripe": "#FFFFFF"},
+    {"date": "2026-12-29", "title": "区間エントリー", "stats": ["今日、各チームが走る10人と補欠を登録"], "catch": "当日の入れ替えは往復で6人まで（1日4人まで）", "color": "#C81E2D", "stripe": "#FFFFFF"},
+    {"date": "2026-12-30", "title": "コース", "stats": ["往路107.5km", "復路109.6km", "合計217.1km"], "catch": "大手町〜芦ノ湖の10区間", "color": "#C81E2D", "stripe": "#FFFFFF"},
+    {"date": "2026-12-31", "title": "シード権", "stats": ["今回10位までの大学が次回のシード権"], "catch": "21チームが出場", "color": "#C81E2D", "stripe": "#FFFFFF"},
+    {"date": "2027-01-01", "title": "いよいよ明日", "stats": ["1月2日午前8時", "大手町の読売新聞社前をスタート"], "catch": "往路107.5km、芦ノ湖へ", "color": "#C81E2D", "stripe": "#FFFFFF"}
   ]
 }

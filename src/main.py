@@ -64,7 +64,15 @@ def main():
         return
 
     entry = next((e for e in data["schedule"] if e["date"] == today.isoformat()), None)
-    if entry:
+    topic = next((e for e in data.get("topics", []) if e["date"] == today.isoformat()), None)
+    if not entry and topic:
+        # 学校紹介が終わった日は、確かめた事実で作った話題を使う（Grokは使わない）
+        g = {}
+        text = build_text(days, f"今日の話題：{topic['title']}", topic["stats"], topic.get("catch", ""))
+        img = image.make(days, topic["title"], topic["stats"], topic.get("catch", ""), "countdown.png",
+                         color=topic.get("color", "#C81E2D"), stripe=topic.get("stripe", "#FFFFFF"),
+                         label="今日の話題")
+    elif entry:
         g = grok.school_topic(entry["school"], entry["stats"])
         catch = entry.get("catch") or g.get("catch", "")
         text = build_text(days, f"今日の注目：{entry['school']}", entry["stats"], g.get("topic", ""))
@@ -98,7 +106,7 @@ def main():
         print("DRY_RUN のため下書きも作りません。画像:", img)
         return
     # すぐには投稿しない。下書きにして、Takaさんの確認を待つ（投稿は publish.py）
-    name = entry["school"] if entry else (g.get("title") or "箱根駅伝")
+    name = entry["school"] if entry else (topic["title"] if topic else (g.get("title") or "箱根駅伝"))
     drafts.save(draft_id, "countdown", text, img, meta={
         "date": today.isoformat(), "name": name,
         "sources": g.get("sources") if g.get("topic") else [],
