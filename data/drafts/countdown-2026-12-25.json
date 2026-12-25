@@ -1,7 +1,7 @@
 {
  "id": "countdown-2026-12-25",
  "kind": "countdown",
- "status": "pending",
+ "status": "published",
  "text": "⏳箱根駅伝まであと8日\n今日の話題：箱根駅伝\n#襷ログ #箱根駅伝",
  "image": "data/drafts/countdown-2026-12-25.png",
  "created_at": "2026-12-25T17:14+09:00",
@@ -9,5 +9,7 @@
   "date": "2026-12-25",
   "name": "箱根駅伝",
   "sources": []
- }
+ },
+ "post_id": "2136375205232550375",
+ "published_at": "2026-12-25T17:15+09:00"
 }
