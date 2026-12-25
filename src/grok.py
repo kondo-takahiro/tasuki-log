@@ -152,18 +152,30 @@ def _ask(prompt, model=None, tools=None, budget=None, require_x_sources=True):
         print("  ", u)
     if usage:
         print("X検索の使用量:", usage)
-    out = _parse_json(_extract_text(data))
+    raw = _extract_text(data)
+    out = _parse_json(raw)
+    if not out.get("topic"):
+        # 一言が空になった理由を後で調べられるように、Grokの返事を残す
+        print("Grokの返事（一言なし）:", raw[:600].replace("\n", " "))
     if not require_x_sources:
         out["_citations"] = list(dict.fromkeys(cites))
         return out
     srcs = out.get("sources") or ([out["source"]] if out.get("source") else [])
-    srcs = [u.strip() for u in srcs if isinstance(u, str) and u.strip().startswith("https://x.com/")]
+    srcs = [_x_url(u) for u in srcs if isinstance(u, str)]
+    srcs = [u for u in srcs if u]
     out["sources"] = srcs
     print("一言の根拠:", ", ".join(srcs) or "（なし）")
     if out.get("topic") and not srcs:
         print("⚠ 根拠のURLがないので、一言は使いません")
         out["topic"] = ""
     return out
+
+
+def _x_url(u):
+    """Xの投稿URLを https://x.com/... の形にそろえる（twitter.com や https なしも受け付ける）"""
+    u = u.strip()
+    m = re.match(r"^(?:https?://)?(?:www\.|mobile\.)?(?:x|twitter)\.com/(\S+)$", u)
+    return f"https://x.com/{m.group(1)}" if m else ""
 
 
 def school_topic(school, stats):

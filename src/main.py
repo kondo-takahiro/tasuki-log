@@ -17,6 +17,7 @@ import image  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 JST = dt.timezone(dt.timedelta(hours=9))
+COURSE_LINE = "1/2往路・1/3復路、大手町〜芦ノ湖の往復217.1km"
 
 
 def weighted_len(text):
@@ -71,10 +72,18 @@ def main():
                          color=entry["color"], stripe=entry.get("stripe", "#FFFFFF"))
     else:
         g = grok.general_topic(days)
-        title = g.get("title") or "箱根駅伝"
-        text = build_text(days, f"今日の話題：{title}", [], g.get("topic", ""))
-        img = image.make(days, title, [], g.get("catch", ""), "countdown.png",
-                         color="#C81E2D", label="今日の話題")
+        if g.get("topic"):
+            title = g.get("title") or "箱根駅伝"
+            text = build_text(days, f"今日の話題：{title}", [], g["topic"])
+            img = image.make(days, title, [], g.get("catch", ""), "countdown.png",
+                             color="#C81E2D", label="今日の話題")
+        else:
+            # 根拠つきの話題が見つからない日は、中身のない「今日の話題：箱根駅伝」にせず、
+            # 大会の基本情報（毎年変わらない確認済みの事実）を入れる
+            print("根拠つきの話題がないため、大会の基本情報で作ります")
+            text = build_text(days, COURSE_LINE, [], "")
+            img = image.make(days, "大手町〜芦ノ湖", ["往復217.1km", "1/2往路・1/3復路"], "",
+                             "countdown.png", color="#C81E2D", label="コース")
 
     print("----- 投稿文 -----")
     print(text)
