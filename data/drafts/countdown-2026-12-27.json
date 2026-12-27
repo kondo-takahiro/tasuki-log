@@ -1,7 +1,7 @@
 {
  "id": "countdown-2026-12-27",
  "kind": "countdown",
- "status": "pending",
+ "status": "published",
  "text": "⏳箱根駅伝まであと6日\n今日の話題：前回大会\n青山学院大学が3連覇／総合10時間37分34秒の大会新\n4連覇なるか\n#襷ログ #箱根駅伝",
  "image": "data/drafts/countdown-2026-12-27.png",
  "created_at": "2026-12-27T17:14+09:00",
@@ -9,5 +9,7 @@
   "date": "2026-12-27",
   "name": "前回大会",
   "sources": []
- }
+ },
+ "post_id": "2137099874369708401",
+ "published_at": "2026-12-27T17:14+09:00"
 }
