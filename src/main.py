@@ -25,11 +25,12 @@ def weighted_len(text):
     return sum(1 if ord(c) < 0x1100 else 2 for c in text)
 
 
-def build_text(days, head, stats, topic):
+def build_text(days, head, stats, topic, tags=()):
     lines = [f"⏳箱根駅伝まであと{days}日", head]
     if stats:
         lines.append("／".join(stats))
-    tail = "#襷ログ #箱根駅伝"
+    # 話題の大学名などのハッシュタグを足す（その大学のファンが検索で見つけられるように。2026-12-27〜試す）
+    tail = " ".join(["#襷ログ #箱根駅伝"] + [t for t in tags if t not in ("#襷ログ", "#箱根駅伝")])
     if topic:
         while topic and weighted_len("\n".join(lines + [topic, tail])) > 280:
             topic = topic[:-2] + "…" if len(topic) > 2 else ""
@@ -68,7 +69,8 @@ def main():
     if not entry and topic:
         # 学校紹介が終わった日は、確かめた事実で作った話題を使う（Grokは使わない）
         g = {}
-        text = build_text(days, f"今日の話題：{topic['title']}", topic["stats"], topic.get("catch", ""))
+        text = build_text(days, f"今日の話題：{topic['title']}", topic["stats"], topic.get("catch", ""),
+                          topic.get("tags", []))
         img = image.make(days, topic["title"], topic["stats"], topic.get("catch", ""), "countdown.png",
                          color=topic.get("color", "#C81E2D"), stripe=topic.get("stripe", "#FFFFFF"),
                          label="今日の話題")
