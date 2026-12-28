@@ -1,7 +1,7 @@
 {
  "id": "countdown-2026-12-28",
  "kind": "countdown",
- "status": "pending",
+ "status": "published",
  "text": "⏳箱根駅伝まであと5日\n今日の話題：早稲田の三冠挑戦\n出雲1位（大会新）／全日本1位（大会新）\n史上初・2度目の三冠へ\n#襷ログ #箱根駅伝 #早稲田大学",
  "image": "data/drafts/countdown-2026-12-28.png",
  "created_at": "2026-12-28T17:14+09:00",
@@ -9,5 +9,7 @@
   "date": "2026-12-28",
   "name": "早稲田の三冠挑戦",
   "sources": []
- }
+ },
+ "post_id": "2137462417655578733",
+ "published_at": "2026-12-28T17:15+09:00"
 }
