@@ -74,9 +74,11 @@ def media_test(image_path):
     return r.status_code < 300
 
 
-def post(text, image_path=None):
+def post(text, image_path=None, quote_id=None):
     h = {"Authorization": f"Bearer {access_token()}"}
     body = {"text": text}
+    if quote_id:
+        body["quote_tweet_id"] = str(quote_id)  # 引用投稿
     if image_path:
         with open(image_path, "rb") as f:
             r = requests.post("https://api.x.com/2/media/upload", headers=h, timeout=60,
