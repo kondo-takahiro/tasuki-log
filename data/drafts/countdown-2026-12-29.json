@@ -1,7 +1,7 @@
 {
  "id": "countdown-2026-12-29",
  "kind": "countdown",
- "status": "pending",
+ "status": "published",
  "text": "⏳箱根駅伝まであと4日\n今日の話題：1万m平均1位\n中央大学 28分01秒10／2位 青山学院大学 28分09秒86\n上位10人の平均（日刊スポーツ調べ）\n#襷ログ #箱根駅伝 #中央大学",
  "image": "data/drafts/countdown-2026-12-29.png",
  "created_at": "2026-12-29T17:14+09:00",
@@ -9,5 +9,7 @@
   "date": "2026-12-29",
   "name": "1万m平均1位",
   "sources": []
- }
+ },
+ "post_id": "2137824614533251254",
+ "published_at": "2026-12-29T17:14+09:00"
 }
