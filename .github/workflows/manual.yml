@@ -18,6 +18,9 @@ on:
       delete_id:
         description: "投稿後に消す古い投稿のID（任意）"
         required: false
+      quote_id:
+        description: "引用する投稿のID（任意。入れると画像なしの引用投稿）"
+        required: false
 
 permissions:
   contents: write
@@ -62,6 +65,7 @@ jobs:
           DAYS: ${{ inputs.days }}
           TEXT: ${{ inputs.text }}
           DELETE_ID: ${{ inputs.delete_id }}
+          QUOTE_ID: ${{ inputs.quote_id }}
         run: python src/manual_post.py
       - name: 新しいXトークンを保存
         if: always()
