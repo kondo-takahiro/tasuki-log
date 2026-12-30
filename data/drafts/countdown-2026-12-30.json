@@ -1,7 +1,7 @@
 {
  "id": "countdown-2026-12-30",
  "kind": "countdown",
- "status": "pending",
+ "status": "published",
  "text": "⏳箱根駅伝まであと3日\n今日の話題：予選会組のトップ\n大東文化大学 28分36秒47／出場20校で7位\n1万m上位10人の平均（日刊スポーツ調べ）\n#襷ログ #箱根駅伝 #大東文化大学",
  "image": "data/drafts/countdown-2026-12-30.png",
  "created_at": "2026-12-30T17:13+09:00",
@@ -9,5 +9,7 @@
   "date": "2026-12-30",
   "name": "予選会組のトップ",
   "sources": []
- }
+ },
+ "post_id": "2138187015837618668",
+ "published_at": "2026-12-30T17:14+09:00"
 }
