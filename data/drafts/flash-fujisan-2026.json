@@ -1,0 +1,16 @@
+{
+ "id": "flash-fujisan-2026",
+ "kind": "flash",
+ "status": "pending",
+ "text": "🏁【速報】富士山女子駅伝\n🥇 優勝は 名城大！\n3位までの結果は、このあとお伝えします\n#襷ログ #富士山女子駅伝",
+ "image": null,
+ "created_at": "2026-12-30T12:29+09:00",
+ "meta": {
+  "race_id": "fujisan-2026",
+  "name": "富士山女子駅伝",
+  "sources": [
+   "https://news.yahoo.co.jp/articles/dbb3bd77396cce7ffa5ba1b2f56e912535d4e2e5",
+   "https://news.yahoo.co.jp/articles/afebb46d67eaff6e10174ff2cc7b6852fe112099"
+  ]
+ }
+}
