@@ -16,6 +16,8 @@ ROOT = Path(__file__).resolve().parent.parent
 quote_id = os.environ.get("QUOTE_ID", "").strip() or None
 if quote_id:
     img = None  # 引用投稿は画像を付けない（引用先のポストが見えるように）
+elif os.environ.get("IMAGE", "").strip().lower() in ("none", "なし"):
+    img = None  # 画像なしで文章だけ投稿する（結果速報など、カウントダウン画像が合わないとき）
 elif os.environ.get("IMAGE"):
     img = str(ROOT / os.environ["IMAGE"])  # リポジトリに置いた画像をそのまま使う
 else:
