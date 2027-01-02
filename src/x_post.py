@@ -74,12 +74,54 @@ def media_test(image_path):
     return r.status_code < 300
 
 
+def _upload_video(h, path):
+    """動画（mp4）を分割アップロードして media_id を返す。失敗したら止める（文章だけにはしない）"""
+    import time
+    base = "https://api.x.com/2/media/upload"
+    size = os.path.getsize(path)
+    r = requests.post(base + "/initialize", headers=h, timeout=60, json={
+        "media_type": "video/mp4", "total_bytes": size, "media_category": "tweet_video"})
+    if r.status_code >= 300:
+        raise RuntimeError(f"動画アップロード開始に失敗 {r.status_code}: {r.text}")
+    mid = r.json()["data"]["id"]
+    chunk = 4 * 1024 * 1024
+    with open(path, "rb") as f:
+        i = 0
+        while True:
+            part = f.read(chunk)
+            if not part:
+                break
+            r = requests.post(f"{base}/{mid}/append", headers=h, timeout=120,
+                              files={"media": ("part", part, "application/octet-stream")},
+                              data={"segment_index": str(i)})
+            if r.status_code >= 300:
+                raise RuntimeError(f"動画アップロード（{i}番目）に失敗 {r.status_code}: {r.text}")
+            i += 1
+    r = requests.post(f"{base}/{mid}/finalize", headers=h, timeout=60)
+    if r.status_code >= 300:
+        raise RuntimeError(f"動画アップロードの完了処理に失敗 {r.status_code}: {r.text}")
+    info = r.json().get("data", {}).get("processing_info")
+    for _ in range(60):  # X側の動画処理が終わるまで待つ（最大およそ5分）
+        if not info or info.get("state") == "succeeded":
+            return mid
+        if info.get("state") == "failed":
+            raise RuntimeError(f"X側の動画処理に失敗: {info}")
+        time.sleep(max(1, int(info.get("check_after_secs", 5))))
+        r = requests.get(base, headers=h, timeout=30, params={"media_id": mid, "command": "STATUS"})
+        if r.status_code >= 300:
+            raise RuntimeError(f"動画処理の状態確認に失敗 {r.status_code}: {r.text}")
+        info = r.json().get("data", {}).get("processing_info")
+    raise RuntimeError("X側の動画処理が時間内に終わりませんでした")
+
+
 def post(text, image_path=None, quote_id=None):
     h = {"Authorization": f"Bearer {access_token()}"}
     body = {"text": text}
     if quote_id:
         body["quote_tweet_id"] = str(quote_id)  # 引用投稿
-    if image_path:
+    if image_path and str(image_path).lower().endswith(".mp4"):
+        body["media"] = {"media_ids": [_upload_video(h, image_path)]}  # 動画
+    elif image_path:
         with open(image_path, "rb") as f:
             r = requests.post("https://api.x.com/2/media/upload", headers=h, timeout=60,
                               files={"media": f}, data={"media_category": "tweet_image"})
