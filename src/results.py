@@ -188,7 +188,8 @@ def build_text(race, res):
     if notes:
         body.append("✨" + "／".join(notes[:2]))
     comment = clean(res.get("comment"), 40)
-    tail = " ".join(["#襷ログ"] + race.get("tags", []))
+    # #襷ログ は付けない（Takaさん 2026-12-29）。大会のタグだけ
+    tail = " ".join(t for t in race.get("tags", []) if t != "#襷ログ")
 
     def compose(b, c):
         return "\n".join([head] + b + ([c] if c else []) + [tail])

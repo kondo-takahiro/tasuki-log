@@ -30,7 +30,8 @@ def build_text(days, head, stats, topic, tags=()):
     if stats:
         lines.append("／".join(stats))
     # 話題の大学名などのハッシュタグを足す（その大学のファンが検索で見つけられるように。2026-12-27〜試す）
-    tail = " ".join(["#襷ログ #箱根駅伝"] + [t for t in tags if t not in ("#襷ログ", "#箱根駅伝")])
+    # #襷ログ は付けない（Takaさん 2026-12-29）
+    tail = " ".join(["#箱根駅伝"] + [t for t in tags if t not in ("#襷ログ", "#箱根駅伝")])
     if topic:
         while topic and weighted_len("\n".join(lines + [topic, tail])) > 280:
             topic = topic[:-2] + "…" if len(topic) > 2 else ""
