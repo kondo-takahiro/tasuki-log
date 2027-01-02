@@ -29,7 +29,7 @@ def winner_text(race, rows):
         if race["kind"] == "marathon" and r.get("team"):
             who += f"（{results.clean(r['team'], 12)}）"
         lines.append(f"🥇 {cat}優勝は {who}！" + (f" {results.clean(r['time'])}" if r.get("time") else ""))
-    lines += ["3位までの結果は、このあとお伝えします", " ".join(["#襷ログ"] + race.get("tags", []))]
+    lines += ["3位までの結果は、このあとお伝えします", " ".join(t for t in race.get("tags", []) if t != "#襷ログ")]
     return "\n".join(lines)
 
 
