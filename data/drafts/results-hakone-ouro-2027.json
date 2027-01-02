@@ -1,7 +1,7 @@
 {
  "id": "results-hakone-ouro-2027",
  "kind": "results",
- "status": "pending",
+ "status": "published",
  "text": "🏁【速報】第103回箱根駅伝 往路\n🥇 早稲田大 5:29:30\n🥈 中央大 5:30:45\n🥉 國學院大 5:31:34\n早大が19年ぶり往路V\n#襷ログ #箱根駅伝",
  "image": null,
  "created_at": "2027-01-02T15:37+09:00",
@@ -13,5 +13,7 @@
    "https://www.tokyo-sports.co.jp/articles/-/415168",
    "https://news.yahoo.co.jp/articles/7e63bbe9ecc7768781c693bea9d938b0a71da6c1"
   ]
- }
+ },
+ "post_id": "2139249738914390414",
+ "published_at": "2027-01-02T15:37+09:00"
 }
